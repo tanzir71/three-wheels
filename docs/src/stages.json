@@ -1,0 +1,188 @@
+{
+ "srimangal": {
+  "region": "srimangal",
+  "start": "Madhabpur",
+  "legs": [
+   {
+    "k": 4,
+    "dir": -1,
+    "to": "Kamalganj"
+   },
+   {
+    "k": 3,
+    "dir": -1,
+    "to": "Lawachara"
+   },
+   {
+    "k": 2,
+    "dir": -1,
+    "to": "GrandSultan"
+   },
+   {
+    "k": 6,
+    "dir": -1,
+    "to": "Nurjahan"
+   }
+  ],
+  "len": 3936,
+  "end": "Nurjahan",
+  "gold": 296.1,
+  "silver": 306.5,
+  "bronze": 349.3,
+  "splits": [
+   63.32,
+   133.17,
+   200.32,
+   296.13
+  ]
+ },
+ "haor": {
+  "region": "haor",
+  "start": "Austagram",
+  "legs": [
+   {
+    "k": 4,
+    "dir": -1,
+    "to": "Bajitpur"
+   },
+   {
+    "k": 3,
+    "dir": -1,
+    "to": "Mithamain"
+   },
+   {
+    "k": 1,
+    "dir": 1,
+    "to": "Austagram"
+   }
+  ],
+  "len": 3896,
+  "end": "Austagram",
+  "gold": 405.8,
+  "silver": 456.5,
+  "bronze": 546,
+  "splits": [
+   144.05,
+   268.58,
+   405.78
+  ]
+ },
+ "panghmapha": {
+  "region": "panghmapha",
+  "start": "BanMaeLana",
+  "legs": [
+   {
+    "k": 2,
+    "dir": -1,
+    "to": "BanJabo"
+   },
+   {
+    "k": 1,
+    "dir": -1,
+    "to": "BanRai"
+   },
+   {
+    "k": 6,
+    "dir": 1,
+    "to": "ThamLot"
+   }
+  ],
+  "len": 4058,
+  "end": "ThamLot",
+  "gold": 290.9,
+  "silver": 307.9,
+  "bronze": 351.6,
+  "splits": [
+   82.72,
+   176.45,
+   290.87
+  ]
+ },
+ "kutch": {
+  "region": "kutch",
+  "start": "Dhrobana",
+  "legs": [
+   {
+    "k": 3,
+    "dir": -1,
+    "to": "KunariyaJam"
+   },
+   {
+    "k": 0,
+    "dir": -1,
+    "to": "Khavda"
+   },
+   {
+    "k": 5,
+    "dir": 1,
+    "to": "KalaDungar"
+   },
+   {
+    "k": 6,
+    "dir": 1,
+    "to": "Causeway"
+   }
+  ],
+  "len": 3940,
+  "end": "Causeway",
+  "gold": 339,
+  "silver": 346,
+  "bronze": 408.2,
+  "splits": [
+   78.42,
+   145.7,
+   254.3,
+   339
+  ]
+ },
+ "magadi": {
+  "region": "magadi",
+  "start": "Olepolos",
+  "legs": [
+   {
+    "k": 7,
+    "dir": -1,
+    "to": "Ngong"
+   },
+   {
+    "k": 5,
+    "dir": -1,
+    "to": "Olorgesailie"
+   }
+  ],
+  "len": 3750,
+  "end": "Olorgesailie",
+  "gold": 275.2,
+  "silver": 284.9,
+  "bronze": 329.3,
+  "splits": [
+   69.45,
+   275.22
+  ]
+ },
+ "simien": {
+  "region": "simien",
+  "start": "Michibi",
+  "legs": [
+   {
+    "k": 3,
+    "dir": -1,
+    "to": "Ambaras"
+   },
+   {
+    "k": 2,
+    "dir": -1,
+    "to": "Sankaber"
+   }
+  ],
+  "len": 3748,
+  "end": "Sankaber",
+  "gold": 299,
+  "silver": 313.2,
+  "bronze": 354.6,
+  "splits": [
+   104.65,
+   299
+  ]
+ }
+}

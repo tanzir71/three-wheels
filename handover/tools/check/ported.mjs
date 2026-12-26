@@ -1,0 +1,6 @@
+// node handover/tools/check/ported.mjs [--write]   Runs reference/fares/test.mjs and reference/passes/test.mjs against the game in docs/ instead of the prototype. --write also stores the stage times in docs/src/stages.json.
+import fs from 'fs'; import path from 'path'; import os from 'os'; import { spawnSync } from 'child_process'; import { fileURLToPath, pathToFileURL } from 'url';
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../../..'), src = (f) => pathToFileURL(path.join(root, 'docs/src', f)).href, tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tw-')); let bad = 0;
+for (const t of ['fares', 'passes']) { let s = fs.readFileSync(path.join(root, 'reference', t, 'test.mjs'), 'utf8'); s = s.replace(/from '(?:\.\.?\/)[^']*?([a-z]+\.js)'/g, (_, f) => `from '${src(f)}'`).replace(/path\.join\((?:here|path\.dirname\(fileURLToPath\(import\.meta\.url\)\)), '[^']*look\/world'\)/g, JSON.stringify(path.join(root, 'docs/world'))).replace(/path\.join\(here, 'stages\.json'\)/g, JSON.stringify(path.join(root, 'docs/src/stages.json')));
+  const f = path.join(tmp, t + '.mjs'); fs.writeFileSync(f, s); console.log('--- ' + t); const r = spawnSync(process.execPath, [f, ...process.argv.slice(2)], { stdio: 'inherit' }); bad ||= r.status; }
+fs.rmSync(tmp, { recursive: true }); process.exit(bad);

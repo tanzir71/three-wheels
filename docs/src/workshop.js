@@ -12,11 +12,19 @@ export function repaint(vehicle, picks) {
   vehicle.picks = picks || null;
 }
 /** Words on the back, drawn by the browser, so every script joins its letters by itself. Changes one strip of the shared lettering sheet. */
-export const SCRIPTS = { bn: '"Anek Bangla"', gu: '"Anek Gujarati"', th: '"Noto Sans Thai"', am: '"Noto Sans Ethiopic"', en: '"Barlow Condensed"' };
-export const scriptOf = (t) => /[\u0980-\u09ff]/.test(t) ? 'bn' : /[\u0a80-\u0aff]/.test(t) ? 'gu' : /[\u0e00-\u0e7f]/.test(t) ? 'th' : /[\u1200-\u137f]/.test(t) ? 'am' : 'en';
+export const SCRIPTS = { bn: '"Anek Bangla"', gu: '"Anek Gujarati"', th: '"Noto Sans Thai"', am: '"Noto Sans Ethiopic"', hi: '"Anek Devanagari"', en: '"Barlow Condensed"' };
+export const scriptOf = (t) => /[\u0980-\u09ff]/.test(t) ? 'bn' : /[\u0a80-\u0aff]/.test(t) ? 'gu' : /[\u0e00-\u0e7f]/.test(t) ? 'th' : /[\u1200-\u137f]/.test(t) ? 'am' : /[\u0900-\u097f]/.test(t) ? 'hi' : 'en';
 export const tidy = (t) => [...String(t).replace(/[\u0000-\u001f\u200e\u200f\u202a-\u202e<>]/g, '').replace(/\s+/g, ' ').trimStart()].slice(0, 18).join('');
 export async function letter(sheet, row, text, ink = '#f3d34a', shade = '#12161a') {
   const c = sheet.userData.canvas ||= (() => { const c = document.createElement('canvas'); c.width = sheet.image.width; c.height = sheet.image.height; const x = c.getContext('2d'); x.drawImage(sheet.image, 0, 0); sheet.userData.asBuilt = sheet.image; sheet.image = c; return c; })(), x = c.getContext('2d'), k = c.width/2048, X = 256*k, Y = row*128*k, W = 768*k, H = 128*k, f = SCRIPTS[scriptOf(text)];
   x.clearRect(X, Y, W, H); if (text) { let size = 100*k; await document.fonts.load(`800 ${size}px ${f}`, text).catch(() => {}); x.save(); x.beginPath(); x.rect(X, Y, W, H); x.clip(); x.textAlign = 'center'; x.textBaseline = 'middle'; do { x.font = `800 ${size}px ${f}, "Barlow Condensed", sans-serif`; size *= .94; } while (x.measureText(text).width > W*.95 && size > 20*k); x.lineJoin = 'round'; x.lineWidth = 7*k; x.strokeStyle = shade; x.strokeText(text, X + W/2 + 3*k, Y + H*.54 + 4*k); x.fillStyle = ink; x.fillText(text, X + W/2, Y + H*.54); x.restore(); } else x.drawImage(sheet.userData.asBuilt, X, Y, W, H, X, Y, W, H);
   sheet.needsUpdate = true;
 }
+/** Six colours are found, one in each region when all its places are. The other six are bought. */
+export const FOUND = { haor: 'sky', srimangal: 'tea', panghmapha: 'rose', kutch: 'milk', magadi: 'clay', simien: 'indigo' };
+/** One horn from each tuktuk. The sound is its `horn` line in TUKTUKS. */
+export const HORNS = { cng: 'Two reeds', easybike: 'Little bell', kaalipeeli: 'City pair', chhakda: 'Old bull', bangkok: 'Bright', keke: 'Plateau', mombasa: 'Coast', bajaj_et: 'Highland' };
+/** Three spots, twelve things. `of` is the region it comes from, after five rides there. */
+export const EXTRAS = { rack: { spot: 'roof', name: 'Rack and sack', of: 'magadi' }, basket: { spot: 'roof', name: 'Tea basket', of: 'srimangal' }, net: { spot: 'roof', name: 'Fishing net', of: 'haor' }, speaker: { spot: 'roof', name: 'Loudspeaker', of: 'panghmapha' }, cans: { spot: 'roof', name: 'Jerrycans', of: 'simien' }, flaps: { spot: 'back', name: 'Mud flaps', of: 'magadi' }, spare: { spot: 'back', name: 'Spare wheel', of: 'simien' }, flags: { spot: 'back', name: 'Little flags', of: 'haor' }, reflect: { spot: 'back', name: 'Reflectors', of: 'kutch' }, garland: { spot: 'inside', name: 'Garland', of: 'srimangal' }, fringe: { spot: 'inside', name: 'Mirror fringe', of: 'kutch' }, fan: { spot: 'inside', name: 'Small fan', of: 'panghmapha' } };
+/** Words people paint on the back, by region. Learned from the tuktuks that carry them and at named places. Not yet read by native readers. */
+export const WORDS = { srimangal: ['চলো যাই', 'আস্তে চলুন', 'মায়ের দোয়া', 'বৃষ্টি ভালোবাসি'], haor: ['হাওর এক্সপ্রেস', 'আবার দেখা হবে', 'ভাটির টান'], panghmapha: ['ยิ้มสู้', 'ใจเย็นๆ', 'สามล้อ'], kutch: ['આવજો', 'ધીમે ધીમે', 'फिर मिलेंगे'], magadi: ['TWENDE POLEPOLE', 'TWENDE', 'HAKUNA HARAKA', 'NO SHAKING'], simien: ['ቀስ በቀስ', 'እንሂድ', 'ሰላም'] };

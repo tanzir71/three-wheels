@@ -1,0 +1,33 @@
+// The pieces every screen is made of. The look is reference/ui/kit.js: same colours, plates, brush, icons and sizes. Here they take live values, and a button knows what it does (`act`).
+// Look: dark slanted plates, one amber accent, tall narrow numbers, everything in the corners. Letters stand upright; only the plates lean. Nothing has an outline. What is chosen gets one stroke of white paint with dark letters; amber means go and nothing else.
+export const C = { ink: '#0b1216', plate: '#0b1216', btn: '#18242b', line: '#33434b', amber: '#ffc126', text: '#f9faf7', white: '#ffffff', whiteMute: '#46535a', mute: '#b9c6c9', dim: '#7f9096', mint: '#52f7b8', coral: '#ff7c55', dark: '#0c151a' };
+export const LEAN = Math.tan(6*Math.PI/180);
+export const T = (x, y, s, size, o = {}) => ({ t: 'text', x, y, s: String(s), size, f: 'num', w: 700, c: C.text, a: 'l', ...o });
+export const P = (x, y, w, h, o = {}) => ({ t: 'plate', x, y, w, h, c: C.plate, o: .93, ...o });
+export const R = (x, y, w, h, c, o = 1, r = 0) => ({ t: 'rect', x, y, w, h, c, o, r });
+export const I = (src, x, y, w, h, o = {}) => ({ t: 'img', src, x, y, w, h, ...o });
+export const V = (d, x, y, k, o = {}) => ({ t: 'path', d, x, y, k, s: C.text, sw: 2, ...o });
+export const G = (name, ...items) => ({ t: 'group', name, items: items.flat(9).filter(Boolean) });
+/** A group that does something when pressed. `hit` is the area that counts, [x, y, w, h]. */
+export const act = (a, hit, ...items) => ({ t: 'group', name: a, act: a, hit, items: items.flat(9).filter(Boolean) });
+export const cap = (x, y, s, c = C.amber, o = {}) => T(x, y, s.toUpperCase(), 15, { w: 700, c, ls: .09, ...o });
+export const small = (x, y, s, o = {}) => T(x, y, s, 15, { f: 'body', w: 500, c: C.mute, ...o });
+/** One stroke of a flat brush, as a path. Full paint on the left and in the middle, bristles running dry in the last few pixels on the right, never under a word. Same seed, same stroke. */
+export const brush = (x, y, w, h, seed = 1) => {
+  let s = seed*7919 + 13; const r = () => (s = (s*16807) % 2147483647)/2147483647, L = Math.tan(6*Math.PI/180), at = (px, py) => [px + (y + h - py)*L, py], f = (p) => p.map((v) => v.toFixed(1)).join(' '), n = Math.max(6, Math.round(h/4.6)), st = h/n, dry = Math.min(12, Math.max(5, w*.045)), P = [], Q = [];
+  P.push(at(x + 1 + r()*2, y + .4)); for (let i = 1; i < 6; i++) P.push(at(x + w*i/6, y + (r() - .5)*1.3)); // top edge, nearly straight
+  for (let i = 0; i < n; i++) { const a = y + i*st, mid = 1 - Math.abs((i + .5)/n - .45)*1.5, end = x + w - dry + dry*mid*r() + 2*r(); P.push(at(end, a + st*.14), at(end + 1 - 3*r(), a + st*.80), at(end - dry*(.3 + .6*r()), a + st*.98)); if (r() > .55) { const b = end + 1.5 + r()*2, l = dry*(.35 + .75*r()), t = .7 + r()*1.1, m = a + st*(.3 + .4*r()); Q.push([at(b, m), at(b + l, m + t*.4), at(b + l*.9, m + t), at(b, m + t)]); } }
+  for (let i = 5; i > 0; i--) P.push(at(x + w*i/6, y + h + (r() - .5)*1.3)); P.push(at(x + 2*r(), y + h - .4)); for (let i = n - 1; i > 0; i--) P.push(at(x - 1.2 + 2.4*r(), y + i*st + st*.3*r()));
+  return [P, ...Q].map((p) => p.map((q, i) => (i ? 'L ' : 'M ') + f(q)).join(' ') + ' Z').join(' ');
+};
+export const ICON = { gift: 'M4 11h16v9H4zM12 7v13M3 7h18v4H3zM12 7c-3 0-5-1.500-4.500-3S11 3 12 7c1-4 4-4.500 4.500-3S15 7 12 7', sound: 'M3 9h4l5-5v16l-5-5H3zM16 8.5q3.5 3.5 0 7M18.8 5.8q6 6.2 0 12.4', map: 'M3 6l6-2.5 6 2.5 6-2.5v15L15 21l-6-2.500L3 21zM9 3.500v15M15 6v15', wrench: 'M14.500 6.500a4.500 4.500 0 0 0 5.900 5.900l-8 8a2.400 2.400 0 0 1-3.400-3.400l8-8zM20.500 3.500l-3.500 3.500', pin: 'M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11zM12 7.500a2.500 2.500 0 1 0 .01 0', person: 'M12 4a3.500 3.500 0 1 0 .01 0M4.500 20.500c.5-5 3.500-7.500 7.500-7.500s7 2.500 7.500 7.500', clock: 'M12 3a9 9 0 1 0 .01 0M12 7.500V12l3 2.500', camera: 'M3 7.500h4l1.500-2.500h7L17 7.500h4v12H3zM12 10a3.500 3.500 0 1 0 .01 0', rain: 'M7 15a4.500 4.500 0 0 1 .5-9 6 6 0 0 1 11.300 2A3.700 3.700 0 0 1 18 15M8.500 18l-1 3M13 18l-1 3M17.500 18l-1 3', sun: 'M12 8a4 4 0 1 0 .01 0M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400', pause: 'M8 5v14M16 5v14', left: 'M15 5l-7 7 7 7', right: 'M9 5l7 7-7 7', up: 'M5 14l7-7 7 7', down: 'M5 10l7 7 7-7', check: 'M4.500 12.500l5 5 10-11', horn: 'M4 10v4h3l9 5V5l-9 5zM19.500 9.500q2 2.500 0 5' };
+/** Every button in the game. kind 'go' is the one amber button of a screen; sel is the brush of white paint. */
+export const btn = (x, y, w, s, a, o = {}) => { const h = o.h || 40, on = o.kind === 'go', c = on || o.sel ? C.dark : o.off ? C.dim : C.text; return { ...act(o.off ? null : a, [x, y, w + h*LEAN, h], P(x, y, w, h, { c: on ? C.amber : o.sel ? C.white : C.btn, o: 1, brush: o.sel ? 5 : 0, btn: on ? 'go' : o.sel ? 'sel' : 'btn' }), o.icon ? V(ICON[o.icon], x + w/2 - 10 + 2, y + h/2 - 10, 20/24, { s: c, sw: 2 }) : T(x + w/2 + h*LEAN/2, y + h/2 - (o.size || 18)/2, s, o.size || 18, { a: 'c', w: 700, c, ls: .02, fit: w - 14 })), label: o.label || s || o.icon, sel: o.sel, go: on }; };
+export const key = (x, y, k, s, w = 38) => G('Key / ' + k, { t: 'rect', x, y, w, h: 24, c: C.line, o: .9, r: 3 }, T(x + w/2, y + 5, k, 14, { a: 'c', w: 700 }), small(x + w + 10, y + 4.5, s, { c: C.text }));
+export const panel = (x, y, w, h) => P(x, y, w, h, { bar: 4, name: 'Panel' });
+export const tog = (X, Y, on) => G('Switch', P(X, Y, 46, 22, { c: on ? C.white : C.line, o: 1 }), P(X + (on ? 26 : 3), Y + 3, 17, 16, { c: on ? C.dark : C.mute, o: 1 }));
+/** what a plate that leans is shifted by, `up` pixels above its foot */
+export const lean = (up) => up*LEAN;
+export const ARROW = { 6: 'M10 58V34q0-14 12-21L34 6', 5: 'M10 58V34q0-16 16-20l12-3', 4: 'M10 58V34q0-18 20-18h12', 3: 'M10 58V32q0-16 17-16h16', 2: 'M10 58V26q0-12 14-12h6q14 0 14 12v8', junction: 'M26 58V14M26 40q0-12 14-12h8M26 46q0-12-14-12H4' };
+const HEAD = { 6: [36, 5, -30], 5: [40, 10.500, -14], 4: [44, 16, 0], 3: [45, 16, 0], 2: [44, 37, 90] };
+export const note = (dir, n, m, x = 1600) => { const h = HEAD[n], q = h[2]*Math.PI/180, tip = [h[0] + 13*Math.cos(q), h[1] + 13*Math.sin(q)], b = (s) => [h[0] - 3*Math.cos(q) + s*11*Math.sin(q), h[1] - 3*Math.sin(q) - s*11*Math.cos(q)], hd = `M${tip.map((v) => v.toFixed(1))}L${b(1).map((v) => v.toFixed(1))}L${b(-1).map((v) => v.toFixed(1))}Z`; return G('Next bend', V(ARROW[n], x - 190, 36, 1.0, { sw: 7, flip: dir === 'L' ? 56 : 0, cap: 'butt', sh: 1 }), V(hd, x - 190, 36, 1.0, { s: 0, fill: C.text, flip: dir === 'L' ? 56 : 0, sh: 1 }), T(x - 98, 38, n, 58, { w: 800, c: C.amber, sh: 1 }), T(x - 66, 108, m, 24, { a: 'r', w: 600, sh: 1 })); };
