@@ -1,0 +1,1 @@
+The report was written from the four notes files and from reading the reference game, before the six regions in `reference/look` were built. It suggests one 4 km loop first; the handover has gone further since. Facts and sources stand.

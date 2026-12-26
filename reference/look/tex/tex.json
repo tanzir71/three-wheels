@@ -1,0 +1,260 @@
+{
+ "gravel": {
+  "asset": "gravel_road",
+  "mean": [
+   0.4755,
+   0.3464,
+   0.2491
+  ]
+ },
+ "clay": {
+  "asset": "brown_mud_03",
+  "mean": [
+   0.3251,
+   0.2882,
+   0.2317
+  ]
+ },
+ "litter": {
+  "asset": "forest_leaves_03",
+  "mean": [
+   0.2701,
+   0.2113,
+   0.1245
+  ]
+ },
+ "grass": {
+  "asset": "grass_path_2",
+  "mean": [
+   0.5544,
+   0.5051,
+   0.3883
+  ]
+ },
+ "mud": {
+  "asset": "muddy_tracks",
+  "mean": [
+   0.3131,
+   0.1862,
+   0.108
+  ]
+ },
+ "cracked": {
+  "asset": "mud_cracked_dry_03",
+  "mean": [
+   0.8126,
+   0.6624,
+   0.5064
+  ]
+ },
+ "laterite": {
+  "asset": "red_laterite_soil_stones",
+  "mean": [
+   0.3956,
+   0.2443,
+   0.1815
+  ]
+ },
+ "redmud": {
+  "asset": "red_dirt_mud_01",
+  "mean": [
+   0.4928,
+   0.3273,
+   0.2085
+  ]
+ },
+ "dry": {
+  "asset": "withered_grass",
+  "mean": [
+   0.6759,
+   0.5779,
+   0.4761
+  ]
+ },
+ "rocky": {
+  "asset": "rocky_trail",
+  "mean": [
+   0.5754,
+   0.5033,
+   0.4182
+  ]
+ },
+ "basalt": {
+  "asset": "dark_rock",
+  "mean": [
+   0.129,
+   0.1101,
+   0.092
+  ]
+ },
+ "mossrock": {
+  "asset": "mossy_rock",
+  "mean": [
+   0.4251,
+   0.4181,
+   0.34
+  ]
+ },
+ "lime": {
+  "asset": "marble_cliff_01",
+  "mean": [
+   0.6755,
+   0.56,
+   0.4575
+  ]
+ },
+ "asphalt": {
+  "asset": "asphalt_04",
+  "mean": [
+   0.5239,
+   0.5075,
+   0.4949
+  ]
+ },
+ "sand": {
+  "asset": "coast_sand_01",
+  "mean": [
+   0.5091,
+   0.4487,
+   0.3586
+  ]
+ },
+ "bark": {
+  "asset": "bark_willow",
+  "mean": [
+   0.2582,
+   0.2098,
+   0.1657
+  ]
+ },
+ "plaster": {
+  "asset": "clay_plaster",
+  "mean": [
+   0.4482,
+   0.3529,
+   0.2346
+  ]
+ },
+ "thatch": {
+  "asset": "thatch_roof_angled",
+  "mean": [
+   0.3306,
+   0.3129,
+   0.2864
+  ]
+ },
+ "sky_rain": {
+  "asset": "kloofendal_overcast_puresky",
+  "sun_height": 22.8,
+  "horizon_sun": [
+   0.594,
+   0.612,
+   0.631
+  ],
+  "horizon_back": [
+   0.498,
+   0.512,
+   0.535
+  ],
+  "zenith": [
+   0.643,
+   0.665,
+   0.696
+  ]
+ },
+ "sky_haor": {
+  "asset": "kloofendal_48d_partly_cloudy_puresky",
+  "sun_height": 47.7,
+  "horizon_sun": [
+   0.86,
+   0.858,
+   0.853
+  ],
+  "horizon_back": [
+   0.613,
+   0.627,
+   0.7
+  ],
+  "zenith": [
+   0.669,
+   0.698,
+   0.766
+  ]
+ },
+ "sky_mist": {
+  "asset": "kloofendal_28d_misty_puresky",
+  "sun_height": 28.6,
+  "horizon_sun": [
+   0.938,
+   0.93,
+   0.911
+  ],
+  "horizon_back": [
+   0.714,
+   0.727,
+   0.756
+  ],
+  "zenith": [
+   0.569,
+   0.602,
+   0.663
+  ]
+ },
+ "sky_kutch": {
+  "asset": "syferfontein_18d_clear_puresky",
+  "sun_height": 18.4,
+  "horizon_sun": [
+   0.982,
+   0.981,
+   0.974
+  ],
+  "horizon_back": [
+   0.872,
+   0.87,
+   0.865
+  ],
+  "zenith": [
+   0.444,
+   0.565,
+   0.732
+  ]
+ },
+ "sky_kenya": {
+  "asset": "kloofendal_38d_partly_cloudy_puresky",
+  "sun_height": 38.1,
+  "horizon_sun": [
+   0.906,
+   0.905,
+   0.892
+  ],
+  "horizon_back": [
+   0.739,
+   0.761,
+   0.785
+  ],
+  "zenith": [
+   0.478,
+   0.546,
+   0.643
+  ]
+ },
+ "sky_simien": {
+  "asset": "drakensberg_solitary_mountain_puresky",
+  "sun_height": 33.5,
+  "horizon_sun": [
+   0.961,
+   0.96,
+   0.956
+  ],
+  "horizon_back": [
+   0.89,
+   0.929,
+   0.953
+  ],
+  "zenith": [
+   0.488,
+   0.593,
+   0.736
+  ]
+ }
+}

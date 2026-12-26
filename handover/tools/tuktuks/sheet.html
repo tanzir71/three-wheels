@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="../../../reference/look/fonts/fonts.css">
+<style>*{box-sizing:border-box;margin:0}body{width:2048px;height:1024px;background:transparent;position:relative;overflow:hidden}
+.r{position:absolute;left:0;width:2048px;height:128px}.r>div{position:absolute;top:0;height:125px;display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1;overflow:hidden}
+.p{left:0;width:256px;border:5px solid;border-radius:10px;font:700 46px/1 "Barlow Condensed","Anek Bangla","Anek Gujarati","Noto Sans Thai","Noto Sans Ethiopic";flex-direction:column;gap:2px}.p small{font-size:30px}
+.s{left:256px;width:768px;font-weight:800;font-size:100px;letter-spacing:.01em}.d{left:1024px;width:512px;font-weight:800;font-size:66px}.b{left:1536px;width:256px;font-weight:800;font-size:44px;text-align:center}.a{left:1792px;width:256px}
+svg{display:block;width:256px;height:125px}</style><body></body><script>
+const F={bn:'"Anek Bangla"',gu:'"Anek Gujarati"',hi:'"Anek Devanagari"',th:'"Noto Sans Thai"',am:'"Noto Sans Ethiopic"',en:'"Barlow Condensed"'};
+// plate text, [plate bg, ink], slogan [text, script, colour, shade], side [text, script, colour], badge [text, script, colour, bg]
+const R=[
+ [['মৌলভীবাজার-থ','১১-০৪২৭'],['#f1efe6','#141414'],['মায়ের দোয়া','bn','#f3d34a','#0d3d22'],['শ্রীমঙ্গল','bn','#f2efe2'],['দূরত্ব বজায় রাখুন','bn','#17231d','#e8e4d2']],
+ [['নিকলী','২১৪'],['#1c5c36','#f4f1e4'],['হাওর এক্সপ্রেস','bn','#b3261f','#e8b51e'],['নিকলী – মিঠামইন','bn','#f2e9cf'],['','bn','#000','']],
+ [['GJ 12','TC 0427'],['#e9b91f','#141414'],['फिर मिलेंगे','hi','#e3a51b','#000'],['चलो','hi','#e3a51b'],['HORN OK','en','#15171a','#f1c232']],
+ [['GJ 12','Z 1962'],['#f1efe6','#141414'],['આવજો, ફરી મળીશું','gu','#7d1712','#fff2b8'],['ખાવડા – ધોળાવીરા','gu','#7d1712'],['','gu','#000','']],
+ [['สลก 427','แม่ฮ่องสอน'],['#f2f0ea','#1b3f8f'],['ยิ้มสู้','th','#f7d24a','#0c2a5a'],['แม่ฮ่องสอน','th','#f3efe2'],['TAXI','en','#b3150f','#fbf6e6']],
+ [['JOS','427 QA'],['#f3f1ea','#1f3f94'],['NO SHAKING','en','#15402a','#fff4c4'],['PLATEAU','en','#15402a'],['E GO BETTER','en','#17181a','#f0c93a']],
+ [['KTWC','427B'],['#efb91d','#141414'],['TWENDE POLEPOLE','en','#f4d02f','#0e2c50'],['MAGADI ROAD','en','#f4f0e2'],['KAA RAHA','en','#f4d02f','#c23a2a']],
+ [['3 አማ','04271'],['#f3f1ea','#1a4fa0'],['ቀስ በቀስ','am','#f6f3ea','#173f77'],['ባጃጅ','am','#f6f3ea'],['ደባርቅ','am','#1d4f8c','#f0ede3']]];
+R.forEach((r,i)=>{const e=document.createElement('div');e.className='r';e.style.top=i*128+'px';const [p,pc,s,d,b]=r;
+ e.innerHTML=`<div class=p style="background:${pc[0]};color:${pc[1]};border-color:${pc[1]}"><small>${p[0]}</small><span>${p[1]}</span></div>
+ <div class=s style='font-size:${{gu:80,th:84,hi:88}[s[1]]||100}px;font-family:${F[s[1]]};color:${s[2]};text-shadow:4px 5px 0 ${s[3]};-webkit-text-stroke:2px ${s[3]};paint-order:stroke'>${s[0]}</div><div class=d style='font-family:${F[d[1]]},"Barlow Condensed";color:${d[2]}'>${d[0]}</div>
+ <div class=b style='font-family:${F[b[1]]};color:${b[2]};background:${b[3]||'transparent'};border-radius:10px;height:119px;top:3px'><span>${b[0].replace(' ','<br>')}</span></div>
+ ${i==1?`<div class=a><svg viewBox="0 0 256 125"><rect width="256" height="125" rx="10" fill="#f3e8c8"/><path d="M0 82q32-14 64 0t64 0 64 0 64 0v43H0z" fill="#1f7f8c"/><path d="M0 98q32-10 64 0t64 0 64 0 64 0" stroke="#bfe3dc" stroke-width="3" fill="none"/><path d="M56 76q72 34 146-2l12-14q-84 28-172 0z" fill="#8c2a1d"/><path d="M92 68q34-46 74 0z" fill="#d9a21b"/><path d="M128 66V16l34 38z" fill="#c63c2a"/><circle cx="214" cy="28" r="14" fill="#e8942a"/><path d="M20 60c-6-22 6-34 12-40 6 8 16 22 10 40-4 8-18 8-22 0z" fill="#d9517c"/><path d="M24 66q8-8 16 0" stroke="#2c7a3f" stroke-width="5" fill="none"/></svg></div>`:''}`;document.body.append(e)});
+document.fonts.ready.then(()=>window.READY=1)</script>

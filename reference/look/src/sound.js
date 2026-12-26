@@ -1,0 +1,6 @@
+// Browsers only allow sound after a key or a tap, so nothing starts before the first one.
+export class Sound {
+  async start() { if (this.c) return this.c.resume(); this.c = new AudioContext(); await this.c.audioWorklet.addModule(new URL('./sound.worklet.js', import.meta.url)); this.e = new AudioWorkletNode(this.c, 'tuktuk-engine', { outputChannelCount: [2] }); this.g = this.c.createGain(); this.g.gain.value = .8; this.e.connect(this.g).connect(this.c.destination); }
+  set(d, spec, wet, mute) { this.e?.port.postMessage({ rpm: d.rpm, load: d.throttle, v: Math.abs(d.v), snd: spec.snd, rain: wet, on: mute ? 0 : 1 }); }
+  horn(spec, on) { if (!this.c) return; if (on && !this.h) { const g = this.c.createGain(), f = this.c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = .8; g.gain.value = .16; f.connect(g).connect(this.g); this.h = { g, o: spec.horn.filter(Boolean).map((hz) => { const o = this.c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz; o.connect(f); o.start(); return o; }) }; } else if (!on && this.h) { this.h.g.gain.setTargetAtTime(0, this.c.currentTime, .02); const h = this.h; setTimeout(() => h.o.forEach((o) => o.stop()), 150); this.h = null; } }
+}

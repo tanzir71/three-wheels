@@ -1,0 +1,18 @@
+[
+  {"name": "title", "region": "srimangal", "at": [2, 250, 0, false], "v": 9, "sec": 2, "cam": {"back": 5.0, "up": 1.35, "orbit": 0.42, "pan": 0.2, "fov": 52}},
+  {"name": "garage", "region": "haor", "at": [0, 470, 0.4, false], "v": 0, "sec": 1, "inp": {"gas": 0}, "tuk": "easybike", "cam": {"back": 5.4, "up": 1.25, "orbit": 2.45, "pan": 0.17, "fov": 46}},
+  {"name": "rain_forest", "region": "srimangal", "at": [2, 250, 0, false], "v": 12, "sec": 2},
+  {"name": "tea", "region": "srimangal", "at": [6, 60, 0, false], "v": 8, "sec": 3, "cam": {"back": 5.1, "up": 1.5, "orbit": 0.3, "pan": 0.27}},
+  {"name": "haor", "region": "haor", "at": [3, 40, 0, false], "v": 9, "sec": 2},
+  {"name": "valley", "region": "panghmapha", "at": [3, 40, 0, false], "v": 8, "sec": 3},
+  {"name": "salt", "region": "kutch", "at": [2, 60, 0, false], "v": 11, "sec": 3},
+  {"name": "murram", "region": "magadi", "at": [2, 330, 0, false], "v": 11, "sec": 3},
+  {"name": "lift", "region": "magadi", "at": [3, 150, -0.6, false], "v": 10, "sec": 2.2, "cam": {"up": 1.45, "back": 4.7, "orbit": -0.1}, "set": {"lift": 0.17, "liftV": 0, "roll": 0.06, "steer": 0.3}},
+  {"name": "highland", "region": "simien", "at": [2, 300, 0, false], "v": 8, "sec": 3},
+  {"name": "stop", "region": "srimangal", "at": [0, 90, 0.3, false], "v": 0, "sec": 1, "inp": {"gas": 0}, "cam": {"back": 5.4, "up": 1.5, "orbit": 0.55, "pan": 0.17}},
+  {"name": "finish", "region": "panghmapha", "at": [4, 420, 0, false], "v": 8, "sec": 3, "cam": {"orbit": -0.5, "pan": -0.17, "up": 1.4}},
+  {"name": "workshop", "region": "haor", "tuk": "cng", "at": [3, 40, 0, false], "cam": {"back": 5.3, "up": 1.55, "orbit": 0.52, "pan": 0.24}, "v": 0, "sec": 0.2, "inp": {"gas": 0, "brake": 0, "turn": 0}, "paint": ["tea", "milk"], "words": "চলো যাই", "ink": "#f3efe2", "shade": "#2c351c", "grime": 0.25},
+  {"name": "crossing", "region": "srimangal", "at": [2, 250, 0, false], "v": 11, "sec": 1.5, "mist": 1},
+  {"name": "pass-srimangal", "region": "srimangal", "tuk": "cng", "at": [2, 250, 0, false], "v": 11, "sec": 1.5, "mist": 1},
+  {"name": "pass-pang-mapha", "region": "panghmapha", "tuk": "cng", "at": [3, 40, 0, false], "v": 11, "sec": 1.5, "mist": 1}
+]

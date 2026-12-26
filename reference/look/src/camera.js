@@ -1,0 +1,8 @@
+// The chase camera. The whole tuktuk is always in frame: wheels, roof and its reflection.
+import { clamp, ss } from './world.js';
+export class Chase {
+  constructor(cam) { this.c = cam; this.h = null; this.t = 0; this.back = 4.9; this.up = 2.05; this.fov = 54; this.shake = 1; this.orbit = 0; this.pitch = 0; this.pan = 0; }
+  update(dt, d, w) { const c = this.c, k = Math.min(1, Math.abs(d.v)/15); if (this.h == null) { this.h = d.heading; this.y = d.y; this.k = k; this.look = 0; } this.t += dt; let e = d.heading + this.orbit - this.h; e = Math.atan2(Math.sin(e), Math.cos(e)); this.h += e*(1 - Math.exp(-dt*3.4)); this.y += (d.y - this.y)*(1 - Math.exp(-dt*9)); this.k += (k - this.k)*(1 - Math.exp(-dt*2)); this.look += (d.yaw*.55 - this.look)*(1 - Math.exp(-dt*3));
+    const n = (f, s) => Math.sin(this.t*f*6.283 + s)*.6 + Math.sin(this.t*f*6.283*1.71 + s*2.3)*.4, sh = this.shake*Math.PI/180, back = this.back + .45*this.k, x = d.x - Math.sin(this.h)*back, z = d.z - Math.cos(this.h)*back; const land = w.surface(x, z).y; const y = Math.max(this.y + this.up - .10*this.k, land + .8) + d.bob*.25; c.position.set(x, y, z);
+    const a = this.h + this.pan + this.look*.32 + sh*(.35*n(.3, 1) + .15*n(1.1, 4) + .05*this.k*n(3.5, 2)), sl = clamp((w.surface(d.x + Math.sin(a)*14, d.z + Math.cos(a)*14).y - d.y)/14, -.3, .3), p = -.150 + this.pitch + sl*.45 + sh*(.22*n(.37, 3) + .10*n(1.3, 6) + .06*this.k*n(4.1, 1)); const f = [Math.sin(a)*Math.cos(p), Math.sin(p), Math.cos(a)*Math.cos(p)]; c.up.set(0, 1, 0); c.lookAt(x + f[0], y + f[1], z + f[2]); c.rotateZ(d.roll*.22 + sh*.2*n(.23, 5)); c.fov = this.fov + 6*this.k; }
+}
