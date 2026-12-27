@@ -15,7 +15,7 @@ Every map is left by its east edge and entered by its west edge, through **250 m
 | Magadi, by Kona Baridi | **Dust road** | Kutch, at Khavda | Red dust that turns white |
 | Kutch, by Dholavira | **Salt haze** | Nikli Haor, at Nikli | Heat haze over salt that becomes water |
 
-Once round is **24.9 km, about 37 minutes at 40 km/h**. All 37 places are joined into one road net. It works in both directions.
+Once round is **24.3 km, about 36 minutes at 40 km/h**. All 37 places are joined into one road net. It works in both directions.
 
 One system, six skins: mist colour, one kind of plant or rock, one sound. Driving out of rain into sun is the best moment in the game and costs nothing extra.
 
@@ -39,7 +39,7 @@ The places are real. The passes are invented, and the game says so: "Six real pl
 | Is there time to download? | 50 s from 900 m away at full speed. 4.1 MB needs 0.7 Mbit/s | same test |
 | And if the net is slower? | The same 60 m of mist repeats until the next map is there. The player drives on and notices nothing | same test |
 
-**Not proven:** nobody has seen a real swap yet, because the maps do not have their passes baked in. That is the work below.
+**Proven in the game since milestone 4:** all six passes, both ways, compared frame by frame at 45 km/h. The frame of the swap differs from the one before by 2 to 7 levels of 255, as much as any other two frames next to each other, and the light by less than one level. No frame in a pass takes longer than 50 ms.
 
 ## Build it
 

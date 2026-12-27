@@ -23,7 +23,7 @@ The world is the same in all three, and it is one world: the six places are join
 ## What makes it feel open with little work
 
 - **Roads as a net, not a line.** Six places, 5 to 9 roads each, 43 in all. Today a choice comes every 75 to 165 seconds on average, depending on the place. Three short side tracks per map bring that to about one a minute (milestone 4).
-- **One loop.** 24.9 km round, through six misty passes. Leave Bangladesh in the rain, arrive in Thailand, keep going.
+- **One loop.** 24.3 km round, through six misty passes. Leave Bangladesh in the rain, arrive in Thailand, keep going.
 - **You can leave the road.** The land is real everywhere. Off the road you are slow and it shakes, trees and walls push you aside, water stops you, and R puts you back on the road. Nothing says "return to the track".
 - **Names.** 37 named places, each with a sign, something to look at, and a line on the map that lights up when you have been there.
 - **The far hills are real too**, 12 km across, so the edge of the map never shows.

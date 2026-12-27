@@ -26,6 +26,6 @@ R = dict(
   nodes=dict(KonaBaridi=(960, -860), Olepolos=(420, -340), KampiYaBibi=(-180, 160), Oltepesi=(-760, 760), Olorgesailie=(-940, -140), Ngong=(-60, -960)),
   links=[('KonaBaridi', 'Olepolos'), ('Olepolos', 'KampiYaBibi'), ('KampiYaBibi', 'Oltepesi'), ('Oltepesi', 'Olorgesailie'), ('Olorgesailie', 'KampiYaBibi'), ('Olorgesailie', 'Ngong'), ('Ngong', 'KonaBaridi'), ('Ngong', 'Olepolos')]),
  simien=dict(lat=13.235, lon=38.035, squash=3, lift=.36, smooth=18, half=2.7, grade=.14, noise=(5, 120, 3), water=None,
-  gates=dict(east=('Ambaras', 190, 'rock'), west=('Debark', 390, 'cloud')), spurs=('hill', 'stall', 'hill'), rim=16, bankup=.45,
+  gates=dict(east=('Ambaras', 190, 'rock'), west=('Debark', 390, 'cloud')), spurs=('hill', 'stall', 'hill'), rim=16, bankup=.45, level=11, lift_at=((-990, 420, 760, 105),),
   nodes=dict(Debark=(-990, 420), BuyitRas=(-380, 60), Sankaber=(320, -160), Ambaras=(980, 160), Michibi=(260, 760), Adisgey=(-420, 860)),
   links=[('Debark', 'BuyitRas'), ('BuyitRas', 'Sankaber'), ('Sankaber', 'Ambaras'), ('Ambaras', 'Michibi'), ('Michibi', 'Sankaber'), ('Michibi', 'Adisgey'), ('Adisgey', 'Debark')]))

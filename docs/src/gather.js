@@ -5,7 +5,7 @@ export const passK = (w, x, z) => { const g = w.gates, e = g.east ? ss(60, 110, 
 /** The trees of a pass come from one list of 60 m that repeats, so both maps grow the same ones and the piece can be driven twice. */
 export function passTrees(w, skins, kinds) { const o = { x: [], y: [], z: [], s: [], t: [], r: [], c: [], h: [] };
   for (const side of ['east', 'west']) { const g = w.gates[side], K = g && skins[g.skin]; if (!K) continue; const X = side === 'east' ? 1000 : -1360, [a, b] = side === 'east' ? [66, 274] : [86, 294]; let n = 0;
-    for (const [name, count, u0, u1, s0, s1] of K.trees) { const t = kinds.indexOf(name); for (let i = 0; i < count; i++, n++) { const h = (k) => hash(n, 77, k), at = h(1)*60, sd = h(2) > .5 ? 1 : -1, u = sd*(u0 + (u1 - u0)*h(3)**1.4), size = s0 + (s1 - s0)*h(4); for (let s = at; s < b; s += 60) { if (s < a) continue; const x = X + s, z = g.z + u; o.x.push(x); o.z.push(z); o.y.push(w.height(x, z)); o.s.push(size); o.t.push(t); o.r.push(h(5)); o.c.push(h(6)); o.h.push(h(7)); } } } }
+    for (const [name, count, u0, u1, s0, s1] of K.trees) { const t = kinds.indexOf(name); for (let i = 0; i < count; i++, n++) { const h = (k) => hash(n, 77, k), at = h(1)*60, sd = h(2) > .5 ? 1 : -1, u = sd*(u0 + (u1 - u0)*h(3)**1.4), size = s0 + (s1 - s0)*h(4); for (let s = at; s < b; s += 60) { if (s < a) continue; const x = X + s, z = g.z + u; if ((s < 110 || s > 250) && w.clear(x, z) < u0) continue; o.x.push(x); o.z.push(z); o.y.push(w.height(x, z)); o.s.push(size); o.t.push(t); o.r.push(h(5)); o.c.push(h(6)); o.h.push(h(7)); } } } }
   return o; }
 /** `out` has one entry per kind of plant, plus cards and blobs: { P, R, cap, n }, four numbers each for where and how. */
 export function gather(p, q, x, z, fx, fz, out) {

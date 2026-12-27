@@ -1,39 +1,39 @@
 {
  "srimangal": {
   "region": "srimangal",
-  "start": "Madhabpur",
+  "start": "TeaResearch",
   "legs": [
    {
-    "k": 4,
-    "dir": -1,
-    "to": "Kamalganj"
-   },
-   {
-    "k": 3,
-    "dir": -1,
-    "to": "Lawachara"
-   },
-   {
-    "k": 2,
-    "dir": -1,
+    "k": 1,
+    "dir": 1,
     "to": "GrandSultan"
    },
    {
     "k": 6,
     "dir": -1,
     "to": "Nurjahan"
+   },
+   {
+    "k": 5,
+    "dir": -1,
+    "to": "Madhabpur"
+   },
+   {
+    "k": 4,
+    "dir": -1,
+    "to": "Kamalganj"
    }
   ],
-  "len": 3936,
-  "end": "Nurjahan",
-  "gold": 296.1,
-  "silver": 306.5,
-  "bronze": 349.3,
+  "len": 3948,
+  "end": "Kamalganj",
+  "gold": 293.6,
+  "silver": 305.8,
+  "bronze": 349.7,
   "splits": [
-   63.32,
-   133.17,
-   200.32,
-   296.13
+   66.18,
+   161.57,
+   233.28,
+   293.63
   ]
  },
  "haor": {
@@ -56,15 +56,15 @@
     "to": "Austagram"
    }
   ],
-  "len": 3896,
+  "len": 3912,
   "end": "Austagram",
-  "gold": 405.8,
-  "silver": 456.5,
-  "bronze": 546,
+  "gold": 408.1,
+  "silver": 458.9,
+  "bronze": 549.4,
   "splits": [
-   144.05,
-   268.58,
-   405.78
+   144.43,
+   269.02,
+   408.13
   ]
  },
  "panghmapha": {
@@ -87,52 +87,52 @@
     "to": "ThamLot"
    }
   ],
-  "len": 4058,
+  "len": 4072,
   "end": "ThamLot",
-  "gold": 290.9,
-  "silver": 307.9,
-  "bronze": 351.6,
+  "gold": 295.5,
+  "silver": 313.2,
+  "bronze": 356.8,
   "splits": [
-   82.72,
-   176.45,
-   290.87
+   83.25,
+   176.88,
+   295.53
   ]
  },
  "kutch": {
   "region": "kutch",
-  "start": "Dhrobana",
+  "start": "Khavda",
   "legs": [
    {
-    "k": 3,
-    "dir": -1,
+    "k": 0,
+    "dir": 1,
     "to": "KunariyaJam"
    },
    {
-    "k": 0,
-    "dir": -1,
-    "to": "Khavda"
-   },
-   {
-    "k": 5,
+    "k": 3,
     "dir": 1,
-    "to": "KalaDungar"
+    "to": "Dhrobana"
    },
    {
-    "k": 6,
+    "k": 4,
     "dir": 1,
     "to": "Causeway"
+   },
+   {
+    "k": 2,
+    "dir": 1,
+    "to": "Dholavira"
    }
   ],
-  "len": 3940,
-  "end": "Causeway",
-  "gold": 339,
-  "silver": 346,
-  "bronze": 408.2,
+  "len": 3866,
+  "end": "Dholavira",
+  "gold": 341,
+  "silver": 348.2,
+  "bronze": 409.7,
   "splits": [
-   78.42,
+   68.13,
    145.7,
-   254.3,
-   339
+   252.45,
+   341
   ]
  },
  "magadi": {
@@ -150,39 +150,45 @@
     "to": "Olorgesailie"
    }
   ],
-  "len": 3750,
+  "len": 3772,
   "end": "Olorgesailie",
-  "gold": 275.2,
-  "silver": 284.9,
-  "bronze": 329.3,
+  "gold": 289.7,
+  "silver": 303.2,
+  "bronze": 345.6,
   "splits": [
-   69.45,
-   275.22
+   76.5,
+   289.67
   ]
  },
  "simien": {
   "region": "simien",
-  "start": "Michibi",
+  "start": "Adisgey",
   "legs": [
    {
-    "k": 3,
-    "dir": -1,
-    "to": "Ambaras"
+    "k": 6,
+    "dir": 1,
+    "to": "Debark"
    },
    {
-    "k": 2,
-    "dir": -1,
+    "k": 0,
+    "dir": 1,
+    "to": "BuyitRas"
+   },
+   {
+    "k": 1,
+    "dir": 1,
     "to": "Sankaber"
    }
   ],
-  "len": 3748,
+  "len": 4008,
   "end": "Sankaber",
-  "gold": 299,
-  "silver": 313.2,
-  "bronze": 354.6,
+  "gold": 327.8,
+  "silver": 343.2,
+  "bronze": 387.1,
   "splits": [
-   104.65,
-   299
+   146.87,
+   236.12,
+   327.78
   ]
  }
 }

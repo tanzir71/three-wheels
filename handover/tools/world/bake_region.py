@@ -41,6 +41,17 @@ def route(H, a, b, grade, used):
     return np.array([[j*GC-E, i*GC-E] for i, j in P[::-1]], float)
 S01 = lambda a, b, x: (lambda t: t*t*(3-2*t))(np.clip((np.asarray(x, float)-a)/(b-a), 0, 1))
 XE, XW = 1000.0, -1360.0          # s = x-XE in an east pass, x-XW in a west pass. The shared piece is s 110..250
+def join(p, roads):
+    """Where a new road runs beside an earlier one for a while, it uses that road. Two tracks four metres apart at two heights look like a mistake."""
+    from scipy.spatial import cKDTree
+    if not roads: return p
+    Q = np.vstack([q for _, _, q in roads]); t = lambda q: (lambda d: d/np.maximum(1e-6, np.hypot(*d.T))[:, None])(np.gradient(q, axis=0)); TQ = np.vstack([t(q) for _, _, q in roads]); d, k = cKDTree(Q).query(p); w = S01(24, 10, d)*S01(.70, .92, np.abs((t(p)*TQ[k]).sum(1)))
+    T2 = cKDTree(p)                                                    # a road that turns back on itself keeps its two legs apart: only the nearer one moves
+    for i in np.flatnonzero(w > 0):
+        j = np.array(T2.query_ball_point(p[i], 34)); j = j[np.abs(j-i) > 22]
+        if len(j) and d[j].min() < d[i]+1e-6: w[i] = 0
+    w = np.convolve(np.r_[np.full(8, w[0]), w, np.full(8, w[-1])], np.ones(17)/17, 'valid'); u = p-Q[k]; al = (u*TQ[k]).sum(1)[:, None]*TQ[k]; q = Q[k]+al*(d < 24)[:, None]; r = p+(q-p)*np.clip(w*1.15, 0, 1)[:, None]; r[0] = p[0]; r[-1] = p[-1]
+    c = np.r_[0, np.cumsum(np.hypot(*np.diff(r, axis=0).T))]; n = int(round(c[-1]/2)); g = np.linspace(0, c[-1], n+1); return np.stack([np.interp(g, c, r[:, i]) for i in (0, 1)], 1)
 def pass_road(side, node, gz):
     """From the last named place outwards. A bend of 30 m, then dead straight and level past the edge of what you can see."""
     s = np.arange(0, 277, 2.0) if side == 'east' else np.arange(360, 83, -2.0); z = gz+(node[1]-gz)*(1-S01(0, 110, s) if side == 'east' else S01(250, 360, s)); x = s+(XE if side == 'east' else XW)
@@ -54,6 +65,7 @@ def bake(name, out):
     r = R[name]; rng = np.random.default_rng(abs(hash(name)) % 1000 if False else sum(map(ord, name))); os.makedirs(f'{out}/{name}', exist_ok=True); half = E*r['squash']
     base = dem(r['lat'], r['lon'], half, N, 13); b0 = np.median(base); H = (base-b0)*r['lift']; H = gaussian_filter(H, r['smooth']/C*1.0) if r['smooth'] else H*0; amp, wave, oc = r['noise']; nz = noise(N, wave, oc, rng); H = H+amp*nz
     if 'bed' in r: H = H*0+r['bed']+amp*nz*.3
+    for x, z, rad, level in r.get('lift_at', ()): yy, xx = np.mgrid[0:N, 0:N]; w = S01(rad, rad*.42, np.hypot(xx*C-E-x, yy*C-E-z)); H = H+np.maximum(0, level+.35*(H-H.mean())*.2-H)*w      # a valley filled up so that a road can climb out of it
     if r.get('mounds'):
         for n, (x, z) in r['nodes'].items():
             for k in range(5): q = rng.uniform(0, 6.28); d = rng.uniform(20, 120)*(k > 0); yy, xx = np.mgrid[0:N, 0:N]; dd = np.hypot(xx*C-E-x-d*math.cos(q), (yy*C-E-z-d*math.sin(q))*1.25); H = np.maximum(H, -2.2+4.9*np.clip(1.35-dd/rng.uniform(34, 62), 0, 1)**.7)
@@ -62,10 +74,10 @@ def bake(name, out):
     for a, b in r['links']:
         p = route(g+wob, r['nodes'][a], r['nodes'][b], r['grade'], used); 
         for x, z in p: used[int(round((z+E)/GC)), int(round((x+E)/GC))] = 1
-        roads.append([a, b, smooth_path(p, r.get('ease', 12))])
+        roads.append([a, b, join(smooth_path(p, r.get('ease', 12)), roads)])
     inroad = len(roads); gates = r.get('gates', {}); ends = []
     for side, (n, gz, skin) in gates.items(): roads.append([n, '>'+side, pass_road(side, r['nodes'][n], gz)]); ends.append(dict(kind=side, skin=skin))
-    samp = lambda A, x, z: map_coordinates(A, [(np.asarray(z)+E)/C, (np.asarray(x)+E)/C], order=1, mode='nearest'); nodeh = {n: float(samp(H, [x], [z])[0]) for n, (x, z) in r['nodes'].items()}
+    samp = lambda A, x, z: map_coordinates(A, [(np.asarray(z)+E)/C, (np.asarray(x)+E)/C], order=1, mode='nearest'); soft = gaussian_filter(H, r.get('level', 3)); nodeh = {n: float(samp(soft, [x], [z])[0]) for n, (x, z) in r['nodes'].items()}
     if 'bank' in r: nodeh = {n: r['bank'] for n in nodeh}
     for side, (n, gz, skin) in gates.items():      # level with the place, or with the land out there if that is near
         nodeh['>'+side] = r['bank'] if 'bank' in r else round(float(np.clip(np.median(samp(H, (XE if side == 'east' else XW)+np.arange(110, 251, 10.), np.full(15, float(gz)))), nodeh[n]-9, nodeh[n]+9)), 2)
@@ -90,9 +102,22 @@ def bake(name, out):
     prof = []
     for a, b, p in roads:
         if a[0] == '~': q, i = map(int, a[1:].split(':')); nodeh[a] = float(prof[q][min(i, len(prof[q])-1)])   # road height: the land, smoothed along the road, tied down at both ends
-        h = samp(gaussian_filter(H, 3), p[:, 0], p[:, 1]) if 'bank' not in r else np.full(len(p), r['bank']); k = 28; h = np.convolve(np.r_[np.full(k, h[0]), h, np.full(k, h[-1])], np.hanning(2*k+3)[1:-1]/np.hanning(2*k+3)[1:-1].sum(), 'valid'); t = np.arange(len(p))*2.0; L = t[-1]; f0 = np.clip(1-t/60, 0, 1); f1 = np.clip(1-(L-t)/60, 0, 1); s = lambda f: f*f*(3-2*f); h = h*(1-s(f0))*(1-s(f1))+nodeh[a]*s(f0)+nodeh[b]*s(f1)*(1-s(f0))
+        h = samp(gaussian_filter(H, r.get('level', 3)), p[:, 0], p[:, 1]) if 'bank' not in r else np.full(len(p), r['bank']); k = 28; h = np.convolve(np.r_[np.full(k, h[0]), h, np.full(k, h[-1])], np.hanning(2*k+3)[1:-1]/np.hanning(2*k+3)[1:-1].sum(), 'valid'); t = np.arange(len(p))*2.0; L = t[-1]; f0 = np.clip(1-t/60, 0, 1); f1 = np.clip(1-(L-t)/60, 0, 1); s = lambda f: f*f*(3-2*f); h = h*(1-s(f0))*(1-s(f1))+nodeh[a]*s(f0)+nodeh[b]*s(f1)*(1-s(f0))
         if b[0] == '>': d = np.arange(len(p))*2.0; e = nodeh[b]; k = S01(105, 40, p[:, 0]-XE if b == '>east' else 360-(p[:, 0]-XW)); h = nodeh[a]*k+e*(1-k)
+        if prof:                     # on a shared piece it has the height of the earlier road, and comes back to its own over 110 m
+            P0 = np.vstack([q for _, _, q in roads[:len(prof)]]); d0, k0 = cKDTree(P0).query(p); on = d0 < 3.2; on[[0, -1]] = True; dl = np.where(d0 < 3.2, np.concatenate(prof)[k0]-h, 0); F = np.flatnonzero(on); I = np.arange(len(p)); a0 = F[np.searchsorted(F, I, 'right')-1]; a1 = F[np.minimum(np.searchsorted(F, I), len(F)-1)]; w0, w1 = S01(55, 0, I-a0), S01(55, 0, a1-I); h = h+np.where(on, dl, (dl[a0]*w0+dl[a1]*w1)/np.maximum(1, w0+w1))
         prof.append(h)
+    if 'bank' not in r:              # nothing steeper than a loaded chhakda can climb: heights over the whole road net are held to one steepest slope, crests come down and dips come up by the same amount
+        from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import dijkstra
+        P0 = np.vstack([q for _, _, q in roads]); n0 = len(P0); h0 = np.concatenate(prof); G0 = r.get('steepest', .23); I = []; J_ = []; o = 0
+        for q in prof: I.append(np.arange(o, o+len(q)-1)); J_.append(I[-1]+1); o += len(q)
+        dd, kk = cKDTree(P0).query(P0, k=8, distance_upper_bound=4.0); ok = np.isfinite(dd) & (kk != np.arange(n0)[:, None]); I.append(np.nonzero(ok)[0]); J_.append(kk[ok]); I = np.concatenate(I); J_ = np.concatenate(J_); W = G0*np.maximum(.02, np.hypot(*(P0[I]-P0[J_]).T))
+        env = lambda v: dijkstra(coo_matrix((np.r_[W, v-v.min()+1e-3], (np.r_[I, np.full(n0, n0)], np.r_[J_, np.arange(n0)])), (n0+1, n0+1)).tocsr(), directed=False, indices=n0)[:n0]+v.min()-1e-3
+        h1 = (env(h0)-env(-h0))/2; o = 0
+        for k, (a, b, p) in enumerate(roads):
+            q = h1[o:o+len(p)].copy(); o += len(p)
+            if b[0] == '>': kk = S01(105, 40, p[:, 0]-XE if b == '>east' else 360-(p[:, 0]-XW)); nodeh[b] = round(float(q[-60]), 2); q = q*kk+nodeh[b]*(1-kk)
+            prof[k] = q; nodeh[a] = float(q[0]); nodeh[b] = nodeh[b] if b[0] == '>' else float(q[-1])
     skip = []                        # where a later road runs on top of an earlier one, only the first is drawn
     for i, (a, b, p) in enumerate(roads):
         if not i: skip.append([]); continue
@@ -102,7 +127,7 @@ def bake(name, out):
     big = np.full((N, N), 1e9, np.float32); rh = np.zeros((N, N), np.float32); idx = np.zeros((N, N), np.int32); seed = np.ones((N, N), np.uint8); lab = np.zeros((N, N), np.float32)
     P = np.vstack([p for _, _, p in roads]); PH = np.concatenate(prof); ii, jj = np.round((P[:, 1]+E)/C).astype(int), np.round((P[:, 0]+E)/C).astype(int); seed[ii, jj] = 0
     from scipy.spatial import cKDTree
-    T = cKDTree(P); d, k = T.query(np.stack([xx.ravel()*C-E, yy.ravel()*C-E], 1), workers=2); D = d.reshape(N, N).astype(np.float32); d3, k3 = T.query(np.stack([xx.ravel()*C-E, yy.ravel()*C-E], 1), k=6, workers=2); w = 1/(d3+2)**2; rh = ((PH[k3]*w).sum(1)/w.sum(1)).reshape(N, N); far_ = np.clip((D-r['half']-3)/10, 0, 1); rh = rh*(1-far_)+gaussian_filter(rh, 11)*far_
+    T = cKDTree(P); d, k = T.query(np.stack([xx.ravel()*C-E, yy.ravel()*C-E], 1), workers=2); D = d.reshape(N, N).astype(np.float32); near_h = PH[k].reshape(N, N); d3, k3 = T.query(np.stack([xx.ravel()*C-E, yy.ravel()*C-E], 1), k=6, workers=2); w = 1/(d3+2)**2; rh = ((PH[k3]*w).sum(1)/w.sum(1)).reshape(N, N); far_ = np.clip((D-r['half']-3)/10, 0, 1); rh = rh*(1-far_)+gaussian_filter(rh, 11)*far_
     if r.get('karst'):               # limestone towers, kept back from the road
         c = 230; K = np.zeros((N, N), np.float32)
         for i in range(int(2*E/c)+1):
@@ -115,7 +140,7 @@ def bake(name, out):
     if 'bank' not in r: over = np.clip(np.abs(H-rh)/26, 0, 1); f = np.clip((D-sh)/(fall+62*over), 0, 1); f = f*f*(3-2*f)
     H = rh*(1-f)+H*f; X, Z = xx*C-E, yy*C-E; inpass = np.zeros((N, N))
     for side, (n, gz, skin) in gates.items():      # close the sides of the pass; the same numbers in both maps
-        s = X-(XE if side == 'east' else XW); zr = gz+(r['nodes'][n][1]-gz)*(1-S01(0, 110, s) if side == 'east' else S01(250, 360, s)); u = Z-zr; k = (S01(45, 105, s) if side == 'east' else 1-S01(255, 330, s))*(1-S01(75, 140, np.abs(u))); H = H*(1-k)+pass_land(skin, nodeh['>'+side], s, u)*k; inpass = np.maximum(inpass, (1-S01(90, 170, np.abs(u)))*(S01(0, 60, s) if side == 'east' else 1-S01(300, 360, s)))
+        s = X-(XE if side == 'east' else XW); zr = gz+(r['nodes'][n][1]-gz)*(1-S01(0, 110, s) if side == 'east' else S01(250, 360, s)); u = Z-zr; k = (S01(45, 105, s) if side == 'east' else 1-S01(255, 330, s))*(1-S01(75, 140, np.abs(u))); kk = S01(105, 40, s if side == 'east' else 360-s); H = H*(1-k)+pass_land(skin, nodeh[n]*kk+nodeh['>'+side]*(1-kk), s, u)*k; inpass = np.maximum(inpass, (1-S01(90, 170, np.abs(u)))*(S01(0, 60, s) if side == 'east' else 1-S01(300, 360, s)))
     edge = S01(1178, 1262, np.maximum(np.abs(X), np.abs(Z)))*(1-inpass); H = H+r.get('rim', 0)*edge*np.clip(1+.28*noise(N, 210, 2, np.random.default_rng(5)), .55, 1.45)   # a reason to turn round
     gy, gx = np.gradient(H, C); slope = np.hypot(gx, gy); wl = r['water']
     # masks: R wet ground, G forest, B crop or special ground
@@ -130,6 +155,9 @@ def bake(name, out):
         e = D-hw; up = np.clip(.95+.42*noise(N, 34, 2, np.random.default_rng(9)), .35, 1.55)*r['bankup']; near = np.ones((N, N)); 
         for n, (x, z) in r['nodes'].items(): near *= S01(26, 60, np.hypot(X-x, Z-z))
         H = H+up*sm(.15, .75, forest)*S01(1.0, 3.4, e)*(1-S01(9, 24, e))*near*(1-np.clip(inpass*1.6, 0, 1)); gy, gx = np.gradient(H, C); slope = np.hypot(gx, gy)
+    t = np.maximum(0, D-hw-2.0); lim = .55*t+.12*t*t; H = np.where((D < 40) & ('bank' not in r), np.maximum(H, near_h-.35-lim), H); m = D < 22; Vq = np.stack([X[m], Z[m]], 1); cap = np.full(len(Vq), 1e9); dq, kq = T.query(Vq, k=48, workers=2, distance_upper_bound=26)      # no road hangs in the air, and land never lies on a road, also not where two run side by side
+    ok = np.isfinite(dq); tt = np.maximum(0, np.where(ok, dq, 0)-hw-2.0); cap = np.where(ok, PH[np.where(ok, kq, 0)]-.02+.55*tt+.12*tt*tt, 1e9).min(1); H[m] = np.minimum(H[m], cap)
+    gy, gx = np.gradient(H, C); slope = np.hypot(gx, gy)
     if r.get('rim'): forest = np.maximum(forest, edge*.95); crop = crop*(1-edge)
     # trees
     S = []; road_clear = {'tea': hw+2.6, 'shrub': hw+2.0, 'thorn': hw+2.0, 'heath': hw+1.8}

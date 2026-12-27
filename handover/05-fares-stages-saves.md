@@ -40,12 +40,12 @@ Tested with two self-drivers: a careful one keeps 93 to 112% of the pay, a reckl
 
 | Region | Length | Gold | Bronze |
 |---|---|---|---|
-| Srimangal | 3.9 km | 4:54 | 5:45 |
-| Nikli Haor | 3.9 km | 6:46 | 9:06 |
-| Pang Mapha | 4.1 km | 4:51 | 5:52 |
-| Rann of Kutch | 3.9 km | 5:40 | 6:49 |
-| Magadi Road | 3.8 km | 4:32 | 5:27 |
-| Simien | 3.9 km | 5:08 | 6:07 |
+| Srimangal | 3.9 km | 4:54 | 5:50 |
+| Nikli Haor | 3.9 km | 6:48 | 9:09 |
+| Pang Mapha | 4.1 km | 4:56 | 5:57 |
+| Rann of Kutch | 3.9 km | 5:41 | 6:50 |
+| Magadi Road | 3.8 km | 4:50 | 5:46 |
+| Simien | 4.0 km | 5:28 | 6:27 |
 
 Driven by the computer with the region's own tuktuk. No person has driven them: expect gold to be too easy, and lower all three together after the first day of play. Times in the screens are examples, not these.
 
