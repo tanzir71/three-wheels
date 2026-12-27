@@ -2,7 +2,7 @@
 
 Ordered by how much they can hurt.
 
-1. **No person has driven it.** The self-driver has, for days. Steering feel, how often a wheel lifts, stage times and pay need a human afternoon.
+1. **No person has driven it.** The self-driver has, for about 16 hours of game time. Steering feel, how often a wheel lifts, stage times and pay need a human afternoon.
 2. **Real phones and a real Mac were not tried.** The phone screens were checked in Chrome at 844 × 390 with touch, Safari as its WebKit engine on Windows.
 3. **Words in other scripts were not read by native readers**: Hindi, Gujarati, Thai, Swahili and Amharic on the tuktuks and place names. The Bangla menu in `docs/src/bn.js` was written by the builder. Please read it once.
 4. **The backs of the tuktuks.** No source described or licensed a photo of the rear of any of the eight. Lamps, bumpers and hood seams are modelled from general knowledge. Five real photos per type from behind would settle it. The CNG matters most, because everybody in Bangladesh knows it.
