@@ -6,10 +6,10 @@ Six regions, each 2.56 × 2.56 km to drive in, with 12 km of real hills around i
 |---|---|---|---|---|---|---|
 | Srimangal | Bangladesh | Rain | Gravel, 5.2 m | 8.6 | 8 | CNG |
 | Nikli Haor | Bangladesh | 4 pm | Raised asphalt, 7.2 m | 6.3 | 5 | Easy bike |
-| Pang Mapha | Thailand | Rain | Asphalt, yellow lines, 5.8 m | 11.2 | 6 | Tuk-tuk |
-| Rann of Kutch | India | 4 pm | Causeway over salt, 6.8 m | 6.9 | 6 | Chhakda |
-| Magadi Road | Kenya | 4 pm | Laterite, 6.0 m | 14.0 | 6 | Tuk-tuk |
-| Simien | Ethiopia | 4 pm | Stony highland track, 5.4 m | 14.3 | 6 | Bajaj |
+| Pang Mapha | Thailand | Rain | Asphalt, yellow lines, 5.8 m | 11.6 | 6 | Tuk-tuk |
+| Rann of Kutch | India | 4 pm | Causeway over salt, 6.8 m | 6.8 | 6 | Chhakda |
+| Magadi Road | Kenya | 4 pm | Laterite, 6.0 m | 13.4 | 6 | Tuk-tuk |
+| Simien | Ethiopia | 4 pm | Stony highland track, 5.4 m | 14.6 | 6 | Bajaj |
 
 Roads were found by a path search between the real places, over the real land. They follow the valleys as a road would, but they are **not surveyed roads**. Do not call them that.
 

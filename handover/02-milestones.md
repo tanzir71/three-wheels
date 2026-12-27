@@ -72,7 +72,7 @@ Each one is pushed to `main` and can be played from the link. Fares come before 
 - Screens 12, 13, 14. Phone starts on low and in landscape.
 - Photo mode: the world holds still, the camera circles, F saves a picture with the place name and the watermark.
 - Sound for rain on the roof, gravel, water, crowd at places. One radio loop per region, only if a free recording with a clear licence is found.
-- Move `gather()` into a worker so the 5 m refill never costs a frame. Pack textures as KTX2.
+- Move `gather()` into a worker so the 5 m refill never costs a frame. Textures stay WebP: 210 MB of the 350 MB allowed.
 - Credits screen with the exact lines in `credits.md`.
 
 ## 9. Check everything

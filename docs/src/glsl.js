@@ -127,11 +127,18 @@ void main(){
 
 // ---------- plants ---------------------------------------------------------------------------------------------------
 export const plantV = /* glsl */`
+#ifdef LOW
+uniform highp sampler2D heightT; uniform float cell, side; float Hs(vec2 p){ return textureLod(heightT, ((p + side)/cell + .5)/1025., 0.).r; }
+#endif
 in vec4 color; in vec4 iP; in vec4 iR; out vec3 wp; out vec3 nr; out vec2 tuv; out vec4 vc; out vec3 iv; out float up; uniform float windK; uniform vec3 carP;
 void main(){ float a = iR.x*6.2832; mat2 R = mat2(cos(a), sin(a), -sin(a), cos(a)); vec3 p = position; p.xz = R*p.xz; p *= iP.w; vec3 n = normal; n.xz = R*n.xz; up = p.y; if(iR.w > 0.){ p.xz += R*vec2(0., 1.)*iR.w*p.y; p.y *= 1. - .28*iR.w; }   /* plants on the bank lean over the road */
   vec2 wq = iP.xz + shift.xz, wt = wq - vec2(3.1, 1.3)*T; float gust = .15 + .85*pow(.5 + .5*(.5*sin(dot(wt, vec2(.047, .021))) + .3*sin(dot(wt, vec2(-.031, .079)) + 2.) + .2*sin(dot(wt, vec2(.113, -.067)) + 4.)), 2.);
   float sw = color.g*windK*gust; p.xz += normalize(vec2(3.1, 1.3))*sw*(.10*up*.4 + .05*sin(T*(2.1 - .06*min(up, 20.)) + wq.x*.7 + up*.35)*min(up, 6.)*.5); p += color.b*sw*.035*sin(T*vec3(7.3, 8.1, 6.7) + position.yzx*5.3 + wq.x);
-  wp = iP.xyz + p; if(up < 2.2){ vec2 d = wp.xz - carP.xz; float r = length(d); wp.xz += d/max(r, .1)*ss(1.9, .5, r)*.45*min(1., up); wp.y -= ss(1.6, .4, r)*.35*up; }
+  wp = iP.xyz + p;
+#ifdef LOW
+  wp.y += clamp(Hs(wp.xz) - Hs(iP.xz), -1.2, 1.2);   /* low plants follow the slope, or their flat bottoms hang in the air */
+#endif
+  if(up < 2.2){ vec2 d = wp.xz - carP.xz; float r = length(d); wp.xz += d/max(r, .1)*ss(1.9, .5, r)*.45*min(1., up); wp.y -= ss(1.6, .4, r)*.35*up; }
   nr = n; tuv = uv; vc = color; iv = iR.yzw; gl_Position = projectionMatrix*viewMatrix*vec4(wp, 1.); }`;
 export const plantF = /* glsl */`
 in vec3 wp; in vec3 nr; in vec2 tuv; in vec4 vc; in vec3 iv; in float up; out vec4 frag; uniform sampler2D leafT, barkT; uniform vec3 barkCol, leafTint, tB; uniform vec2 fade; uniform float rooted; uniform vec3 carP;

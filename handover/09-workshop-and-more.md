@@ -8,11 +8,11 @@ Reached from the garage, from pause, and at any named place. Screen 15. The tukt
 
 | Part | What | Size | State |
 |---|---|---|---|
-| **Paint** | Body and hood, 12 colours each | S | **Works** in the prototype, key V. `repaint()` in `workshop.js` |
-| **Words** | Your own words on the back, up to 18 letters, in any script | S | Drawing **works**: `letter()`. The input field is to do |
-| **Horn** | 8 horns, one from each tuktuk | S | Sound exists. Choosing is to do |
-| **Extras** | Three spots, roof, back and inside, with 12 things | M | To do |
-| **Dirt** | Mud and dust build up in about 400 m. Wet asphalt and puddles wash them off | S | **Works** |
+| **Paint** | Body and hood, 12 colours each | S | **Done.** `repaint()` in `workshop.js` |
+| **Words** | Your own words on the back, up to 18 letters, in any script | S | **Done.** `letter()` draws, `tidy()` cleans |
+| **Horn** | 8 horns, one from each tuktuk | S | **Done.** |
+| **Extras** | Three spots, roof, back and inside, with 12 things | M | **Done.** `docs/models/extras.glb`, places in `HANG` |
+| **Dirt** | Mud and dust build up in about 400 m. Wet asphalt and puddles wash them off | S | **Done.** |
 
 **No engine parts, no better tyres.** Every tuktuk drives the way it does because of what it is. That stays the reason to own more than one.
 
@@ -24,7 +24,7 @@ Each tuktuk always keeps its own two colours. Six more are found, one in each re
 
 ### Words
 
-Pick from the ones you have learned or write your own. You learn new ones by **following another tuktuk for five seconds**, close enough to read its back. Until there is traffic, each named place teaches one.
+Pick from the ones you have learned or write your own. You learn new ones by **following another tuktuk for five seconds**, close enough to read its back.
 
 The browser draws the letters, so Bangla, Gujarati, Thai and Amharic join correctly. `tidy()` cuts to 18 letters and removes invisible characters. Words stay on the player's device.
 
@@ -40,7 +40,7 @@ One small GLB, up to 3,000 triangles each, made with `kit.py`. A tuktuk has thre
 
 Each comes from the place it belongs to, after five rides there. Ask a native reader to check that none of them means something else.
 
-## What was missing, and is now in the plan
+## What was missing. All of it is built
 
 | Missing | Why it matters | What to do | Size | Milestone |
 |---|---|---|---|---|

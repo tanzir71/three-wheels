@@ -7,7 +7,7 @@ const get = async (u, k) => { const r = await fetch(u); if (!r.ok) throw Error('
 /** The five files of a place, not yet worked on. */
 export async function fetchWorld(dir) {
   const [J, hb, tb, fb, mb] = await Promise.all([get(dir + 'world.json', 'json'), get(dir + 'height.bin', 'arrayBuffer'), get(dir + 'trees.bin', 'arrayBuffer'), get(dir + 'far.bin', 'arrayBuffer'), get(dir + 'mask.png', 'blob')]);
-  const bmp = await createImageBitmap(mb, { colorSpaceConversion: 'none' }), cv = new OffscreenCanvas(bmp.width, bmp.height), cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0); return [J, new Uint16Array(hb), tb, new Float32Array(fb), cx.getImageData(0, 0, bmp.width, bmp.height)];
+  const bmp = await createImageBitmap(mb, { colorSpaceConversion: 'none' }), cv = globalThis.OffscreenCanvas ? new OffscreenCanvas(bmp.width, bmp.height) : Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height }), cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(bmp, 0, 0); return [J, new Uint16Array(hb), tb, new Float32Array(fb), cx.getImageData(0, 0, bmp.width, bmp.height)];
 }
 export const loadWorld = async (dir) => new World(...await fetchWorld(dir));
 export class World {
