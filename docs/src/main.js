@@ -1,6 +1,6 @@
 // Starts the game and keeps it going: what you press, what moves, what is drawn, what is saved. The rules are in play.js, the pictures in engine.js, the screens in screens.js.
 import { hash, ss, clamp } from './world.js'; import { Engine, PRESETS } from './engine.js'; import { Drive, pilot, Tour } from './drive.js'; import { Chase, VIEWS } from './camera.js'; import { REGIONS, TUKTUKS, weather } from './regions.js';
-import { Hud } from './hud.js'; import { UI } from './ui.js'; import { Play } from './play.js'; import { Sound } from './sound.js'; import { cross, eastOf, westOf } from './passes.js'; import { PLACES } from './fares.js'; import { key } from './kit.js'; import { P } from './kit.js';
+import { Hud } from './hud.js'; import { UI } from './ui.js'; import { Play } from './play.js'; import { Sound } from './sound.js'; import { cross, eastOf, westOf } from './passes.js'; import { PLACES, dayNumber } from './fares.js'; import { key } from './kit.js'; import { P } from './kit.js';
 import { repaint, letter, tidy, PAINTS, HORNS, EXTRAS, WORDS, FOUND } from './workshop.js'; import { cfg, t, speed, unit, money, spot, local } from './words.js'; import * as Save from './save.js'; import { Life } from './life.js';
 const q = new URLSearchParams(location.search), cv = document.querySelector('canvas'), still = q.has('still'), touch = matchMedia('(pointer:coarse)').matches, S = still ? Save.fresh() : Save.load(), size = () => { const k = Math.min(devicePixelRatio || 1, touch ? 1.6 : 1), w = Math.round(Math.min(1920, innerWidth*k)); return [w, Math.max(1, Math.round(w*innerHeight/innerWidth))]; };
 const G = window.G = { S, d: null, region: null, tuk: S.tuk, looks: {}, maps: null, crossing: 0, K: new Set(), P: {}, view: 'near', saved: Save.keeps, daily: false, act: {}, honking: false, dayTimes: {} };
@@ -48,6 +48,8 @@ G.gift = (kind, n) => { if (G.has(kind, n)) return; S.own[kind].push(n); G.play.
 G.learn = (s) => { const L = WORDS[G.region], n = s || L.find((x) => !S.own.words.includes(x)); if (n && !S.own.words.includes(n)) G.gift('words', n); };
 G.rideDone = (id, n) => { if (n >= 5) for (const [k, e] of Object.entries(EXTRAS)) if (e.of === id) G.gift('extras', k); };
 G.wordList = () => [...new Set([...S.own.words, ...(S.words[G.tuk] ? [S.words[G.tuk]] : [])])]; G.photo = (id, n) => Save.loadPhoto(id + ':' + n); G.speedText = (k) => `${Math.round(speed(k))} ${unit()}`;
+/** today's target times, worked out by the self-driver in a worker while you read the start screen */
+G.dayTime = (id) => { const n = dayNumber(), k = `${id}-${n}`; if (G.dayTimes[k] || G.timing === k) return; G.timing = k; try { const w = new Worker(new URL('./daytimes.worker.js', import.meta.url), { type: 'module' }), end = () => { w.terminate(); if (G.timing === k) G.timing = null; }; w.onmessage = ({ data }) => { end(); if (!data.times) return; G.dayTimes[k] = data.times; const r = G.play?.run; if (r?.s.id === `${id}-d${n}`) Object.assign(r.s, data.times); if (G.ui?.name === 'start') G.ui.draw(); }; w.onerror = end; w.postMessage({ id, day: n }); } catch { G.timing = null; } };
 G.pickStage = () => eng.isReady(G.region) ? G.play.stageFor(G.region, G.daily) : null;
 
 /** The game */

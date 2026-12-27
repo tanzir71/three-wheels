@@ -1,5 +1,5 @@
 // People and everything that moves by itself. Figures are drawn as sets (one draw call per kind of figure), dressed by the shader, so no two look the same. Who you carry sits on real seats in your tuktuk.
-import * as THREE from 'three'; import * as S from './glsl.js'; import { hash, clamp, ss } from './world.js';
+import * as THREE from 'three'; import * as S from './glsl.js'; import { hash, clamp, ss } from './world.js'; import { Moving } from './moving.js';
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)/255), V4 = THREE.Vector4, PI = Math.PI;
 /** What people wear, by region: tops, below, skin, scarves and caps. */
 const WEAR = {
@@ -9,7 +9,7 @@ const WEAR = {
   kutch: { top: ['#e9e4d6', '#c22f3d', '#e2912a', '#7a2347', '#e9e4d6'], low: ['#e4dfd0', '#5a1f35', '#2b2b30', '#8a2f2a'], skin: ['#7b563b', '#6a4931', '#8b6346'], scarf: ['#d4392c', '#f0b32a', '#1f7a6a', '#e9e4d6'] },
   magadi: { top: ['#b3202a', '#c43a2a', '#2f5f9a', '#e2a92a', '#d8d2c4'], low: ['#2a2f38', '#8a1f28', '#3f4a5a', '#5a4632'], skin: ['#4f3527', '#5b3f2e', '#432d21'], scarf: ['#e2b02a', '#c43a2a', '#efe9da', '#2f7a4a'] },
   simien: { top: ['#e6e0d0', '#4f6a4f', '#8a4a35', '#e6e0d0', '#5a5f7a'], low: ['#c9c0ab', '#5b4a3a', '#3f4a45', '#8f8a7a'], skin: ['#6a4836', '#5b3f2e', '#77543f'], scarf: ['#f0ece0', '#e9e2cf', '#3f8a4f', '#c8a43a'] } };
-const kindOf = (n) => /^goat|^duck/.test(n) ? 1 : /^egret|^kite/.test(n) ? 2 : n === 'bus' ? 3 : 0;
+const kindOf = (n) => /^goat|^duck/.test(n) ? 1 : /^egret|^kite/.test(n) ? 2 : n === 'bus' || n === 'boat' ? 3 : 0;
 /** Where a figure turns: shoulder and neck of people, hips of animals. */
 const pivots = (n) => { const s = { woman: .95, seller: .95, pupil: .74, sit_woman: .95, sit_child: .72 }[n] || 1; return n === 'duck' ? [0, .10, 0, .11] : /^goat/.test(n) ? [0, .50, .24, .34] : /^sit_/.test(n) ? [0, 0, .055*s, .4] : [-.18*s, 1.375*s, .018*s, 1]; };
 /** Seats, counted from the front wheel's ground point: x, height of the hip, z, which way they look, size. */
@@ -21,21 +21,25 @@ const UP = { sit_man: 'man', sit_old: 'lungi', sit_turban: 'long_shirt', sit_wom
 const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export class Life {
-  constructor(G) { this.G = G; this.eng = G.eng; this.geo = {}; this.sets = {}; this.figs = []; this.crew = []; this.crowd = 0; this.eng.standing = new THREE.Group(); this.eng.scene.add(this.eng.standing); this.ready = this.fetch();
+  constructor(G) { this.G = G; this.eng = G.eng; this.geo = {}; this.sets = {}; this.figs = []; this.crew = []; this.crowd = 0; this.eng.standing = new THREE.Group(); this.eng.scene.add(this.eng.standing); this.more = new Moving(this); this.ready = Promise.all([this.fetch(), this.more.ready]);
     G.aboard = (kind, id) => this.aboard(kind, id); G.people = { gather: (at, L) => this.gather(at, L), wave: (s) => this.wave(s) }; }
   async fetch() { const g = await this.eng.gl.loadAsync('models/folk.glb'); g.scene.traverse((m) => { if (m.isMesh) this.geo[m.name] = this.eng.flat(m); }); if (this.late) { const l = this.late; this.late = null; l(); } }
-  enter(id) { this.id = id; }
+  enter(id) { this.id = id; this.more.clear(); }
+  honk() { this.more.honk(); }
+  solids(x, z, o) { this.more.solids(x, z, o); }
+  ghost(g) { this.more.run(g); }
+  moving(dt, near) { this.more.step(dt, near); }
 
   // ---------------------------------------------------------------- how a figure is drawn
   mat(n, inst, own = {}) { const v = (a) => ({ value: new V4(...a) }); return this.eng.mat(S.folkV, S.folkF, inst ? { defines: { INST: 1 } } : {}, { kind: { value: kindOf(n) }, pv: v(pivots(n)), ...own }, S.SKYF); }
-  /** all figures of one kind */
-  set(n, cap = 14) { return this.sets[n] ||= (() => { const geo = this.geo[n], g = new THREE.InstancedBufferGeometry(), at = (k, a) => { g.setAttribute(k, a.setUsage(THREE.DynamicDrawUsage)); return a; }; g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); const ib = new THREE.InstancedInterleavedBuffer(new Float32Array(cap*16), 16).setUsage(THREE.DynamicDrawUsage); for (let k = 0; k < 4; k++) g.setAttribute('iM' + k, new THREE.InterleavedBufferAttribute(ib, 4, k*4)); const L = ['iA', 'iB', 'iC', 'iD'].map((k) => at(k, new THREE.InstancedBufferAttribute(new Float32Array(cap*4), 4))); g.instanceCount = 0; const m = new THREE.Mesh(g, this.mat(n, true)); m.frustumCulled = false; m.renderOrder = 12; m.visible = false; this.eng.standing.add(m); return { m, g, ib, L, cap, n: 0 }; })(); }
+  /** all figures of one kind. A name with a ~ is for those that walk about: they are left out of the still shadow */
+  set(key, cap = 14) { return this.sets[key] ||= (() => { const n = key.replace('~', ''), geo = this.geo[n] || this.eng.propGeo[n], g = new THREE.InstancedBufferGeometry(), at = (k, a) => { g.setAttribute(k, a.setUsage(THREE.DynamicDrawUsage)); return a; }; g.index = geo.index; for (const k in geo.attributes) g.setAttribute(k, geo.attributes[k]); const ib = new THREE.InstancedInterleavedBuffer(new Float32Array(cap*16), 16).setUsage(THREE.DynamicDrawUsage); for (let k = 0; k < 4; k++) g.setAttribute('iM' + k, new THREE.InterleavedBufferAttribute(ib, 4, k*4)); const L = ['iA', 'iB', 'iC', 'iD'].map((k) => at(k, new THREE.InstancedBufferAttribute(new Float32Array(cap*4), 4))); g.instanceCount = 0; const m = new THREE.Mesh(g, this.mat(n, true)); m.frustumCulled = false; m.renderOrder = 12; m.visible = false; (key === n ? this.eng.standing : this.eng.roaming).add(m); return { m, g, ib, L, cap, n: 0 }; })(); }
   /** clothes from a number: the same number always gives the same person */
   dress(id, seed, o = {}) { const W = WEAR[id] || WEAR.srimangal, h = (k) => hash(seed, k, 77), p = (L, k) => rgb(L[Math.floor(h(k)*L.length)]); return { top: p(W.top, 1), low: p(W.low, 2), skin: p(W.skin, 3), scarf: p(W.scarf, 4), grey: o.grey ?? (h(5) > .8 ? .7 : 0), seed: h(6), ...o }; }
   /** somebody stands here. h: which way they face */
-  stand(n, x, z, h, o = {}) { const d = this.G.d, f = { n, x, z, h, s: .95 + .1*hash(o.id || 1, 9, 3), a: 0, act: 0, look: 0, y: d.w.surface(x, z).y, ...this.dress(o.region || this.id, o.id || Math.round(x*7 + z*13)), ...o }; if (n === 'goat') Object.assign(f, this.coat(f.seed)); this.figs.push(f); this.eng.baked = null; return f; }
+  stand(n, x, z, h, o = {}) { const d = this.G.d, f = { n, x, z, h, s: .95 + .1*hash(o.id || 1, 9, 3), a: 0, act: 0, look: 0, y: d.w.surface(x, z).y, ...this.dress(o.region || this.id, o.id || Math.round(x*7 + z*13)), ...o }; if (n === 'goat') Object.assign(f, this.coat(f.seed)); this.figs.push(f); if (!f.quiet) this.eng.baked = null; return f; }
   coat(k) { const L = [['#e8e2d4', '#5a4030'], ['#6b4a32', '#2a201a'], ['#c9b79a', '#7a5a40'], ['#2f2a28', '#d8d2c6'], ['#b58a5a', '#efe9dd']][Math.floor(k*4.99)]; return { top: rgb(L[0]), low: rgb(L[1]), scarf: rgb(L[1]) }; }
-  leave(f) { const i = this.figs.indexOf(f); if (i >= 0) this.figs.splice(i, 1); this.eng.baked = null; }
+  leave(f, quiet) { const i = this.figs.indexOf(f); if (i >= 0) this.figs.splice(i, 1); if (!quiet) this.eng.baked = null; }
 
   // ---------------------------------------------------------------- the people of a ride
   /** three people come to the edge of the road, next to where you stopped */
@@ -56,11 +60,11 @@ export class Life {
     list.forEach((n, k) => { const q = seats[k]; if (!q) return; const person = /^sit_/.test(n); add(n, q[0], q[1] - (person ? 0 : .045), q[2] + (n === 'c_music' ? -.08 : n === 'goat_lie' ? .08 : 0), q[3] + (n === 'goat_lie' ? (q[0] > 0 ? -.5 : .5) : 0), n === 'goat_lie' ? .72 : q[4], k); }); }
 
   // ---------------------------------------------------------------- every frame
-  step(dt) { if (!this.geo.man) return; const G = this.G, d = G.d, T = this.eng.U.T.value; if (this.crew.length && this.crew[0].m.parent !== this.eng.V?.hull) this.seat();
+  step(dt, frozen) { if (!this.geo.man) return; const G = this.G, d = G.d, T = this.eng.U.T.value; if (this.crew.length && this.crew[0].m.parent !== this.eng.V?.hull) this.seat();
     for (const c of this.crew) { c.t -= dt; if (c.t < 0) { c.t = 1.5 + 4*Math.random(); c.want = (Math.random() - .5)*1.7; } const u = c.m.material.uniforms; u.iB.value.w += ((c.want || 0) - u.iB.value.w)*Math.min(1, dt*3); if (c.who) c.m.rotation.z = -Math.cos(c.h)*(d.roll*.6 + d.lift*.4); }
     for (const s of Object.values(this.sets)) s.n = 0; const near = [];
     for (const f of [...this.figs]) { const dx = d.x - f.x, dz = d.z - f.z, e = Math.hypot(dx, dz); if ((f.role === 'ask' || f.role === 'bye') && e > 55) { this.leave(f); continue; } if (f.stop && (f.stop -= dt) <= 0) f.act = f.stop = 0; const rel = turn(Math.atan2(dx, dz) - f.h), see = e < 32; if (see && Math.abs(rel) > 1.15) f.h = f.h + clamp(rel, -1, 1)*dt*1.4; f.look += ((see ? clamp(rel, -1.15, 1.15) : .5*Math.sin(T*.3 + f.seed*40)) - f.look)*Math.min(1, dt*3.2); f.a += (f.act - f.a)*Math.min(1, dt*5); this.draw(f); near.push([e, f.x, f.z, f.h, f.n === 'goat' ? -1.3 : -.85]); }
-    this.moving?.(dt, near); this.flush(); near.sort((a, b) => a[0] - b[0]); const O = this.eng.U.oth4.value, k = Math.min(8, near.length); for (let i = 0; i < k; i++) O[i].set(...near[i].slice(1)); this.eng.U.nOth.value = k; }
+    this.moving(frozen ? 0 : dt, near); this.flush(); near.sort((a, b) => a[0] - b[0]); const O = this.eng.U.oth4.value, k = Math.min(8, near.length); for (let i = 0; i < k; i++) O[i].set(...near[i].slice(1)); this.eng.U.nOth.value = k; }
   draw(f) { const s = this.set(f.n); if (s.n >= s.cap) return; const i = s.n++, c = Math.cos(f.h)*f.s, q = Math.sin(f.h)*f.s, p = f.pitch || 0, b = f.bank || 0, M = s.ib.array; if (p || b) { E1.set(p, f.h, b, 'YXZ'); M4.makeRotationFromEuler(E1).scale(V1.setScalar(f.s)).setPosition(f.x, f.y, f.z).toArray(M, i*16); } else M.set([c, 0, -q, 0, 0, f.s, 0, 0, q, 0, c, 0, f.x, f.y, f.z, 1], i*16); s.L[0].array.set([...f.top, f.a], i*4); s.L[1].array.set([...f.low, f.look], i*4); s.L[2].array.set([...f.skin, f.phase ?? f.seed], i*4); s.L[3].array.set([...f.scarf, f.grey], i*4); }
   flush() { for (const s of Object.values(this.sets)) { s.m.visible = s.n > 0; s.g.instanceCount = s.n; if (!s.n) continue; for (const [a, k] of [[s.ib, 16], ...s.L.map((a) => [a, 4])]) { a.needsUpdate = true; a.clearUpdateRanges(); a.addUpdateRange(0, s.n*k); } } }
   /** the hidden change of map: whoever walks near you comes along */

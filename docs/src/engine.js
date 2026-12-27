@@ -24,6 +24,7 @@ export class Engine {
     const sky = new THREE.Mesh(this.full.geometry, this.mat(G.fullV, G.skyF, { depthWrite: false }, {}, G.SKYF)); sky.frustumCulled = false; sky.renderOrder = 90; this.scene.add(sky); this.rain(); this.puffs();
   }
   /** Change the picture quality without a reload: only the reach of the plants, the size of the picture and the number of drops change. */
+  get blend() { return BLEND; }
   preset(name) { this.Q = { ...PRESETS[name], sun: this.Q.sun }; this.quality = name; this.U.taps.value = this.Q.taps; this.rainM.geometry.instanceCount = this.Q.rain; this.fades(); this.resize(this.W, this.H); this.last = this.baked = null; }
   fades() { const q = this.Q; this.U.fadeIn.value.set(q.near - 10, q.near + 1); for (const m of Object.values(this.M)) if (m.userData.tree) m.uniforms.fade.value.set(q.near - 8, q.near + 3); }
   noise() { const a = new Uint8Array(256*256*4); let s = 7919; for (let i = 0; i < a.length; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; a[i] = s >>> 24; } const t = new THREE.DataTexture(a, 256, 256); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }

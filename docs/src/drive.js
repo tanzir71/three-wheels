@@ -31,20 +31,20 @@ export class Drive {
   get pose() { return { x: this.x, y: this.y, z: this.z, heading: this.heading, pitch: this.pitch, bank: this.bank, roll: this.roll, nose: this.nose, steer: this.steer*1.15, spin: this.spin, lift: this.lift, bob: this.bob }; }
 }
 /** Drives itself along a road: for the title screen, the trailer, other traffic and the pictures.
- *  Pass `lock` = { k, i } to stay on one road where several roads share a stretch. Without it the nearest road is followed. */
+ *  Pass `lock` = { k, i } to stay on one road where several roads share a stretch. Without it the nearest road is followed. lock.u: metres beside the middle. */
 export function pilot(d, dir = 1, speed = .7, lock, corner) {   // corner: sideways pull it accepts, m/s2
   const w = d.w; let k, at;
   if (lock) { const R = w.roads[lock.k]; let b = 1e9; at = lock.i; for (let i = Math.max(0, lock.i - 12); i <= Math.min(R.n - 1, lock.i + 12); i++) { const e = (R.x[i] - d.x)**2 + (R.z[i] - d.z)**2; if (e < b) { b = e; at = i; } } k = lock.k; lock.i = at; }
   else { const q = w.near(d.x, d.z); if (q.k < 0) return { gas: .3, turn: 0 }; k = q.k; at = q.i; }
   const R = w.roads[k], look = Math.round(2 + Math.abs(d.v)*.30), i = clamp(at + dir*look, 0, R.n - 1); let far = 0; for (let n = 0; n < 18; n++) far = Math.max(far, Math.abs(R.cur[clamp(at + dir*n, 0, R.n - 1)]));
-  let e = Math.atan2(R.x[i] - d.x, R.z[i] - d.z) - d.heading; e = Math.atan2(Math.sin(e), Math.cos(e));
+  const u = lock?.u || 0; let e = Math.atan2(R.x[i] - R.hz[i]*u - d.x, R.z[i] + R.hx[i]*u - d.z) - d.heading; e = Math.atan2(Math.sin(e), Math.cos(e));
   const vmax = Math.min(d.spec.top/3.6*speed, Math.sqrt((corner || (w.wet ? 3.1 : 4.0))/Math.max(far, .004)), Math.abs(e) > 1.2 ? 2.4 : Math.abs(e) > .6 ? 4.5 : 99);
   return { gas: d.v < vmax ? 1 : 0, brake: d.v > vmax*1.12 ? .6 : 0, turn: clamp(e*3.2, -1, 1), end: dir > 0 ? at > R.n - 6 : at < 5 };
 }
 /** Wanders the whole region for ever, taking the road it has used least at each junction. Slows for the turn it is about to make, and backs out if it gets stuck. */
 export class Tour {
   constructor(d, k = 0, dir = 1) { this.d = d; this.used = d.w.roads.map(() => 0); this.slow = this.back = 0; this.take(k, dir); }
-  take(k, dir) { this.k = k; this.dir = dir; this.next = null; this.used[k]++; const R = this.d.w.roads[k], a = dir > 0 ? 0 : Math.max(0, R.n - 60), b = dir > 0 ? Math.min(R.n, 60) : R.n; this.lock = { k, i: dir > 0 ? 0 : R.n - 1 }; let m = 1e9; for (let i = a; i < b; i++) { const e = (R.x[i] - this.d.x)**2 + (R.z[i] - this.d.z)**2; if (e < m) { m = e; this.lock.i = i; } } }
+  take(k, dir) { const was = this.dir ?? dir; this.k = k; this.dir = dir; this.next = null; this.used[k]++; const R = this.d.w.roads[k], a = dir > 0 ? 0 : Math.max(0, R.n - 60), b = dir > 0 ? Math.min(R.n, 60) : R.n; this.lock = { k, i: dir > 0 ? 0 : R.n - 1, u: (this.lock?.u || 0)*(dir === was ? 1 : -1) }; let m = 1e9; for (let i = a; i < b; i++) { const e = (R.x[i] - this.d.x)**2 + (R.z[i] - this.d.z)**2; if (e < m) { m = e; this.lock.i = i; } } }
   choose() { const { d, k, dir } = this, w = d.w, R = w.roads[k], node = dir > 0 ? R.b : R.a, out = dir > 0 ? [R.hx[R.n - 3], R.hz[R.n - 3]] : [-R.hx[2], -R.hz[2]], o = w.roads.map((r, j) => ({ j, r })).filter(({ j, r }) => (r.a === node || r.b === node) && j !== k && !r.extra).sort((a, b) => this.used[a.j] - this.used[b.j])[0], j = o ? o.j : k, r = w.roads[j], nd = o ? (r.a === node ? 1 : -1) : -dir, q = nd > 0 ? 6 : r.n - 7; this.next = { k: j, dir: nd, turn: Math.acos(clamp(out[0]*r.hx[q]*nd + out[1]*r.hz[q]*nd, -1, 1)) }; }
   input(speed = .72, dt = 1/60) { const d = this.d, R = d.w.roads[this.k];
     if (this.back > 0) { this.back -= dt; const i = pilot(d, this.dir, speed, this.lock); return { gas: 0, brake: 1, turn: -i.turn }; }
