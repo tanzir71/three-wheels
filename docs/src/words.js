@@ -1,6 +1,6 @@
 // Numbers and names the way they are shown, and the menu words in the chosen language.
 import { PLACES, placeName } from './fares.js'; import { REGIONS, NATIVE } from './regions.js';
-export const cfg = { miles: false, lang: 'en' }; export const BN = {};
+export const cfg = { miles: false, lang: 'en' }; import BN from './bn.js'; export { BN };
 export const t = (s) => cfg.lang === 'bn' && BN[s] || s;
 export const speed = (kmh) => cfg.miles ? kmh*.6214 : kmh, unit = () => cfg.miles ? 'mph' : 'km/h';
 export const dist = (m) => { if (cfg.miles) { const mi = m/1609.34; return mi < .19 ? Math.round(m*1.0936/10)*10 + ' yd' : mi.toFixed(1) + ' mi'; } return m < 950 ? (m < 100 ? Math.max(0, Math.round(m/5)*5) : Math.round(m/50)*50) + ' m' : (m/1000).toFixed(1) + ' km'; };
