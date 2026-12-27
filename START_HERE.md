@@ -31,7 +31,7 @@ Figma: https://www.figma.com/design/EIzLvRGTmBDemsxApBIDEa (pages: Screens, Phon
 | `AGENTS.md` | The rules for whoever builds it |
 | `handover/` | Game, milestones, world, look, fares and saves, tuktuks, one world, workshop, what we learned from the reference, credits, open gaps |
 | `handover/screens/` | Pictures of the 17 screens |
-| `handover/benchmark/` | Our frames, and three screenshots of the reference game to compare with |
+| `handover/benchmark/` | Our frames to compare with |
 | `handover/tools/` | Scripts that made the tuktuks, plants, maps and textures |
 | `handover/research/` | The research report and its notes |
 | `reference/look/` | The running engine: six places, eight tuktuks, physics, camera, sound |
