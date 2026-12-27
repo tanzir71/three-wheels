@@ -181,6 +181,44 @@ void main(){ if(mirrored > .5 && wp.y < mirrorY + .01) discard; vec3 n = normali
   frag = vec4(mix(l, air(l, wp), .8), .5); }`;
 export const glassF = /* glsl */`in vec3 wp, op, nr, on; in vec4 vc, mt; in vec2 tuv; out vec4 frag; void main(){ if(mirrored > .5) discard; vec3 n = normalize(nr), v = normalize(eye - wp); if(dot(n, v) < 0.) n = -n; vec3 R = reflect(-v, n); vec3 e = skyAt(vec3(R.x, abs(R.y) + .02, R.z), 2.); float cv = cover(wp, 0.); e = mix(e, skyCol*vec3(.16, .2, .16), ss(.4, .0, R.y)*sat(cv*1.5)); float f = .10 + .8*pow(1. - sat(dot(n, v)), 3.); vec3 lp = (carInv*vec4(wp, 1.)).xyz; float dirt = N2(lp.xy*vec2(5., 7.))*.16; frag = vec4(mix(e, vec3(.55, .5, .42), dirt), sat(f + dirt*.8)); }`;
 export const decalF = /* glsl */`in vec3 wp, op, nr, on; in vec4 vc, mt; in vec2 tuv; out vec4 frag; uniform sampler2D sheetT; uniform float grime; uniform vec3 mudCol; void main(){ vec4 t = texture(sheetT, tuv, -.7); if(t.a < .3) discard; vec3 n = normalize(nr), v = normalize(eye - wp); if(dot(n, v) < 0.) n = -n; vec3 lp = (carInv*vec4(wp, 1.)).xyz; float a = N2(lp.xy*vec2(9., 11.)), b = N(lp.xy*43.); vec3 c = t.rgb*(.86 + .16*a); float s = ss(.95, .2, lp.y + .5*(a - .5))*grime; c = mix(c, mudCol*(.8 + .4*b), s*.72); float k; vec3 l = light(c, wp, n, .1, .95, 0., k); l += skyCol*pow(1. - sat(dot(n, v)), 5.)*.2; frag = vec4(l, .5); }`;
+// ---------- everything that lives: people, animals, birds, the bus, other tuktuks. One shader. _mat.a says which cloth a point belongs to, _mat.g which part of the body moves
+export const folkV = /* glsl */`in vec4 color; in vec4 _mat; out vec3 wp, op, nr; out vec4 vc, mt; flat out vec4 cA, cB, cC, cD; uniform vec4 pv; uniform float kind;
+#ifdef LITE
+in float _part; uniform vec3 pw[3];
+#endif
+#ifdef INST
+in vec4 iM0, iM1, iM2, iM3; in vec4 iA, iB, iC, iD;
+#else
+uniform vec4 iA, iB, iC, iD;
+#endif
+mat2 rot(float a){ float s = sin(a), c = cos(a); return mat2(c, s, -s, c); }
+void turnAt(inout vec2 p, inout vec2 n, vec2 at, float a){ mat2 r = rot(a); p = at + r*(p - at); n = r*n; }
+void main(){ vec3 p = position, n = normal; op = p; vc = color; mt = _mat; cA = iA; cB = iB; cC = iC; cD = iD; float g = _mat.g; bool A = abs(g - .25) < .06, B = abs(g - .5) < .06, H = abs(g - .75) < .06;   // iA.w: how much it moves, iB.w: turn of the head, iC.w: its own number or the step it is in
+  if(kind < .5){ if(A && iA.w > .001) turnAt(p.xy, n.xy, pv.xy, -iA.w*(2.45 + .28*sin(T*8.5 + iC.w*6.))); if(H) turnAt(p.xz, n.xz, vec2(0., pv.z), -iB.w); p.x += pv.w*sin(T*.8 + iC.w*6.28)*.009*max(0., p.y - .3); }
+  else if(kind < 1.5){ if(A || B) turnAt(p.yz, n.yz, vec2(pv.y, abs(p.z) < .1 ? 0. : sign(p.z)*pv.z), iA.w*(A ? 1. : -1.)*sin(iC.w)); if(H){ turnAt(p.xz, n.xz, vec2(0., pv.w), -iB.w); p.y -= iA.w*.03*abs(cos(iC.w)); } }
+  else if(kind < 2.5){ if(A){ float a = iA.w*sin(iC.w) + .10, x = abs(p.x); a += .5*iA.w*sin(iC.w - 1.1)*x; p.x = sign(p.x)*x*cos(a); p.y += x*sin(a); n = normalize(vec3(-sign(p.x)*sin(a), cos(a), 0.)); } p.y -= .05*iA.w*sin(iC.w); }
+#ifdef LITE
+  int w = int(_part*4. + .5); if(w > 0){ vec3 at = pw[w - 1]; turnAt(p.zy, n.zy, at.zy, -iC.w); if(w == 1) turnAt(p.xz, n.xz, at.xz, -iB.w); }
+#endif
+#ifdef INST
+  mat4 M = mat4(iM0, iM1, iM2, iM3);
+#else
+  mat4 M = modelMatrix;
+#endif
+  wp = (M*vec4(p, 1.)).xyz; nr = normalize(mat3(M)*n); gl_Position = projectionMatrix*viewMatrix*vec4(wp, 1.); }`;
+export const folkF = /* glsl */`
+in vec3 wp, op, nr; in vec4 vc, mt; flat in vec4 cA, cB, cC, cD; out vec4 frag; uniform float kind, lampOn, aboard, pale; uniform vec3 mudCol;
+void main(){ if(mirrored > .5 && wp.y < mirrorY + .02) discard; vec3 n = normalize(nr), v = normalize(eye - wp); if(dot(n, v) < 0.) n = -n; vec3 c = vc.rgb; float z = mt.a, ro = mt.r, me = kind > 2.5 ? mt.g : 0., coat = mt.b, d = distance(wp, eye); vec3 own = fract(floor(cC.w*4096.)*vec3(.0713, .0371, .1193)); float weave = N(op.xy*vec2(46., 38.) + op.z*31.), broad = N2(op.xy*7. + op.z*5.);
+  if(pale > .5){ float f = pow(1. - sat(dot(n, v)), 2.); vec3 g = mix(vec3(.62, .72, .76), vec3(.93, .97, .98), f)*(.80 + .20*n.y); frag = vec4(air(g, wp), 1.); if(N(gl_FragCoord.xy*1.7 + T*31.) > .34 + .42*f) discard; return; }
+  bool cloth = false; if(abs(z - .3) < .03){ c = cA.rgb; cloth = kind < .5; if(cloth && own.x > .66){ float k = own.x > .83 ? op.y : op.x; c = mix(c, mix(c*.62, cD.rgb, own.z*.6), step(.55 + .2*own.y, fract(k*mix(9., 24., own.y)))); } }
+  else if(abs(z - .4) < .03){ c = cB.rgb; cloth = kind < .5; if(cloth && own.y > .45){ float k = .5*step(.62, fract(op.y*11.)) + .5*step(.62, fract((op.x + op.z)*11.)); c = mix(c, mix(c*1.7 + .06, cA.rgb, .4), k*.55*own.y); } }
+  else if(kind < 2.5 && abs(z - .5) < .03) c = cC.rgb; else if(kind < 2.5 && abs(z - .6) < .03){ c = cD.rgb; cloth = true; } else if(kind < 2.5 && abs(z - .7) < .03) c = mix(vec3(.050, .040, .034), vec3(.70, .68, .65), cD.w);
+  if(cloth){ c *= .84 + .20*weave + .12*broad; ro = .92; } else if(kind > .5 && kind < 1.5){ c *= .80 + .34*broad; if(own.x > .5 && abs(z - .3) < .03) c = mix(c, cB.rgb, ss(.52, .60, broad + .15*own.y)); }
+  if(kind > 2.5){ float foot = ss(1.0, .1, op.y + .5*(broad - .5)); c = mix(c, mudCol*(.75 + .4*weave), foot*.6); coat *= 1. - foot; }
+  float up = max(0., op.y - 1.)*.25, k; vec3 l = light(c, wp, n, up, mix(vc.a, 1., .15), 0., k); float cv = cover(wp, 0.), nv = sat(dot(n, v)), fr = pow(1. - nv, 5.); vec3 R = reflect(-v, n), env = skyAt(vec3(R.x, max(R.y, .02), R.z), 1. + ro*6.); env = mix(env, skyCol*vec3(.16, .19, .16), ss(.40, .02, R.y)*mix(.3, .95, sat(cv*1.6)))*mix(1., .55, cv);
+  l = mix(l, l*.4, me*.9) + env*(mix(.03, .7, me) + (1. - me)*coat*(.03 + .6*fr) + (1. - me)*.10*fr*(1. - ro))*(.4 + .6*vc.a); l += .10*skyCol*pow(1. - nv, 3.)*(kind < 1.5 ? 1. : 0.);                                                                  // a thin edge of sky light, so a figure stands off the forest behind it
+  l += sunCol*k*coat*pow(sat(dot(n, normalize(v + sunDir))), 60.)*.8; if(kind > 2.5){ if(abs(z - .25) < .03) l = mix(l, vec3(1., .985, .93), .35 + .65*lampOn); else if(abs(z - .75) < .03) l = l*1.1 + vec3(1., .07, .03)*.3*lampOn; }
+  frag = vec4(mix(l, air(l, wp), aboard > .5 ? .8 : 1.), aboard > .5 ? .5 : 1.); }`;
 export const propF = /* glsl */`
 in vec3 wp, op, nr, on; in vec4 vc, mt; in vec2 tuv; in vec4 ic; out vec4 frag; uniform sampler2D thatchT, plasterT, barkT, gC; uniform vec3 mC;
 vec3 tri(sampler2D t, vec3 p, vec3 w){ return texture(t, p.zy).rgb*w.x + texture(t, p.xz).rgb*w.y + texture(t, p.xy).rgb*w.z; }
