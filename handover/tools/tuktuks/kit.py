@@ -104,8 +104,8 @@ def tube(path, r=.012, seg=8, closed=False, name='tube', cap=True, smooth=0):
     if cap and not closed: bm.faces.new(list(reversed(rings[0]))); bm.faces.new(rings[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return new(name, bm)
 
-def lathe(prof, at=(0, 0, 0), axis='x', seg=32, name='lathe'):
-    """prof: list of (offset along axis, radius)."""
+def lathe(prof, at=(0, 0, 0), axis='x', seg=32, name='lathe', cap=True):
+    """prof: list of (offset along axis, radius). cap=False leaves the ends open: rims, bowls and tyres need that, or a flat disc covers them."""
     bm = bmesh.new(); R = []
     for o, r in prof:
         ring = []
@@ -115,10 +115,15 @@ def lathe(prof, at=(0, 0, 0), axis='x', seg=32, name='lathe'):
         R.append(ring)
     for i in range(len(R)-1):
         for j in range(seg): bm.faces.new((R[i][j], R[i][(j+1) % seg], R[i+1][(j+1) % seg], R[i+1][j]))
-    for ring in (R[0], R[-1]):
+    for ring in (R[0], R[-1]) if cap else ():
         if (ring[0].co-ring[seg//2].co).length > 1e-4: bm.faces.new(ring)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return new(name, bm)
 
+def outward(ob, d=(0, 1, 0)):
+    """An open sheet has two sides. Make its front the one that faces d."""
+    me = ob.data; me.update(); d = Vector(d)
+    if sum(p.normal.dot(d)*p.area for p in me.polygons) < 0: me.flip_normals()
+    return ob
 def loft(sections, closed=False, cap=False, name='loft'):
     """Skin across sections, each a list of points with the same count."""
     bm = bmesh.new(); R = [[bm.verts.new(Vector(p)) for p in s] for s in sections]; n = len(R[0])
@@ -135,6 +140,16 @@ def poly(pts, thick=.01, axis=(1, 0, 0), name='poly'):
         if isinstance(v, bmesh.types.BMVert): v.co += d
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces); return new(name, bm)
 
+def face_out(ob, sg):
+    """Open dishes have no inside, so say which side is the outside: away from the axle."""
+    me = ob.data; me.update()
+    if sum(p.normal.x*p.area for p in me.polygons)*sg < 0: me.flip_normals()
+    return ob
+def words(t, size, at):
+    """Flat letters facing +y, for a plate that turns with the steering. The lettering sheet only reaches the body."""
+    c = bpy.data.curves.new('w', 'FONT'); c.body = t; c.size = size; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.resolution_u = 2; c.fill_mode = 'FRONT'; o = bpy.data.objects.new('w', c); bpy.context.collection.objects.link(o); bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(o, do_unlink=True); ob = bpy.data.objects.new('w', me); bpy.context.collection.objects.link(ob); me.materials.clear()
+    ob.data.transform(Matrix.Translation(at) @ Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))); return outward(ob)
 def cyl(r, depth, at=(0, 0, 0), axis='x', seg=32, name='cyl'): return lathe([(-depth/2, r), (depth/2, r)], at, axis, seg, name)
 
 def spline(pts, n):
@@ -146,11 +161,11 @@ def spline(pts, n):
         out.append(.5*((2*p1)+(p2-p0)*f+(2*p0-5*p1+4*p2-p3)*f*f+(3*p1-p0-3*p2+p3)*f**3))
     return out
 
-def wheel(V, group, x, y, r=.205, w=.095, rim='#c9ccd0', hub='#8d9094', side=0):
+def wheel(V, group, x, y, r=.205, w=.095, rim='#c9ccd0', hub='#8d9094', side=0, spokes=0, a=.60):
     """Tyre with tread blocks, pressed-steel rim, nuts. Centre at (x,y,r)."""
     c = (x, y, r); h = w/2
-    prof = [(-h*.62, r*.60), (-h*.9, r*.66), (-h, r*.80), (-h*.93, r*.93), (-h*.70, r*.985), (0, r), (h*.70, r*.985), (h*.93, r*.93), (h, r*.80), (h*.9, r*.66), (h*.62, r*.60)]
-    V.add(lathe(prof, c, 'x', 40), '#17181a', 'rubber', group, 60)
+    b = 1-a; prof = [(-h*.62, r*a), (-h*.9, r*(a+b*.15)), (-h, r*(a+b*.5)), (-h*.93, r*(a+b*.825)), (-h*.70, r*.985), (0, r), (h*.70, r*.985), (h*.93, r*(a+b*.825)), (h, r*(a+b*.5)), (h*.9, r*(a+b*.15)), (h*.62, r*a)]
+    V.add(lathe(prof, c, 'x', 40, cap=False), '#17181a', 'rubber', group, 60)
     bm = bmesh.new()
     for k in range(26):  # tread
         q = 2*math.pi*k/26
@@ -158,9 +173,20 @@ def wheel(V, group, x, y, r=.205, w=.095, rim='#c9ccd0', hub='#8d9094', side=0):
             m = Matrix.Translation(c) @ Matrix.Rotation(q+(.12*sx), 4, 'X') @ Matrix.Translation((sx*w*.29, 0, r*(.992 if sx == 0 else .972))) @ Matrix.Rotation(sx*-.28, 4, 'Y') @ Matrix.Diagonal((w*.21, r*.155, r*.035, 1))
             bmesh.ops.create_cube(bm, size=1, matrix=m)
     V.add(new('tread', bm), '#141517', 'rubber', group, 30)
+    if spokes == 'wire':   # motorcycle wheel: rim, hub, brake drum, 32 crossed spokes
+        V.add(solid(lathe([(-h*.62, r*a), (-h*.74, r*(a+.03)), (-h*.60, r*(a-.03)), (-h*.2, r*(a-.055)), (h*.2, r*(a-.055)), (h*.60, r*(a-.03)), (h*.74, r*(a+.03)), (h*.62, r*a)], c, 'x', 40, cap=False), .004, 0), rim, 'worn', group, 40)
+        V.add(lathe([(-h*.95, r*.05), (-h*.95, r*.11), (-h*.30, r*.12), (h*.10, r*.12), (h*.12, r*.24), (h*.72, r*.25), (h*.80, r*.05)], c, 'x', 24), rim, 'worn', group, 30); V.add(cyl(r*.035, w*1.5, c, 'x', 10), hub, 'steel', group)
+        for i in range(32):
+            q = 2*math.pi*i/32; sg = 1 if i % 2 else -1; t = q+(.42 if i % 4 < 2 else -.42); V.add(tube([(x+sg*h*(.62 if sg < 0 else .16), y+math.cos(t)*r*(.12 if sg < 0 else .24), r+math.sin(t)*r*(.12 if sg < 0 else .24)), (x, y+math.cos(q)*r*(a-.05), r+math.sin(q)*r*(a-.05))], .0026, 4, cap=False), rim, 'worn', group)
+        V.pivot[group] = c; return
     for sg in ((-1, 1) if side == 0 else (side,)):
         d = [(sg*h*.62, r*.60), (sg*h*.80, r*.62), (sg*h*.78, r*.56), (sg*h*.30, r*.52), (sg*h*.22, r*.30), (sg*h*.45, r*.24), (sg*h*.55, r*.13), (sg*h*.95, r*.12), (sg*h*1.0, r*.07), (sg*h*1.0, .0001)]
-        V.add(lathe(d, c, 'x', 32), rim, 'worn', group, 30)
+        if spokes:   # cast wheel: rim ring, spokes that widen outwards, hub, dark behind
+            V.add(face_out(lathe([(0, r*.60), (0, .0001)], (c[0]+sg*h*.05, c[1], c[2]), 'x', 32, cap=False), sg), '#1a1b1d', 'black', group, 30); V.add(face_out(lathe([(sg*h*.62, r*.60), (sg*h*.88, r*.63), (sg*h*.86, r*.56), (sg*h*.10, r*.53)], c, 'x', 32, cap=False), sg), rim, 'worn', group, 30); V.add(face_out(lathe([(sg*h*.10, r*.17), (sg*h*.80, r*.16), (sg*h*.90, r*.10), (sg*h*.90, .0001)], c, 'x', 20, cap=False), sg), hub, 'steel', group, 30)
+            for k in range(spokes):
+                b = bevel(poly([(0, -r*.035, r*.12), (0, r*.035, r*.12), (0, r*.095, r*.565), (0, -r*.095, r*.565)], sg*h*.34, (1, 0, 0)), .003); b.data.transform(Matrix.Translation((c[0]+sg*h*.36, c[1], c[2])) @ Matrix.Rotation(2*math.pi*k/spokes, 4, 'X')); V.add(b, rim, 'worn', group, 30)
+            continue
+        V.add(face_out(lathe(d, c, 'x', 32, cap=False), sg), rim, 'worn', group, 30)
         bm = bmesh.new()
         for k in range(4):
             q = 2*math.pi*k/4+.4; bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=r*.045, radius2=r*.04, depth=w*.16, matrix=Matrix.Translation((c[0]+sg*h*.48, c[1]+math.cos(q)*r*.19, c[2]+math.sin(q)*r*.19)) @ Matrix.Rotation(math.pi/2, 4, 'Y'))
@@ -169,6 +195,8 @@ def wheel(V, group, x, y, r=.205, w=.095, rim='#c9ccd0', hub='#8d9094', side=0):
 
 def lamp(V, at, r=.045, kind='lampr', ring='#2a2c2e', axis='y', d=.03, sgn=-1, group='body', seg=24):
     """Round lamp: bezel plus domed lens. sgn is the way it faces along the axis."""
+    if kind == 'lampw' and r > .04:
+        V.add(lathe([(sgn*-.02, r*1.02), (sgn*d*.5, r*1.13), (sgn*d*.9, r*1.10), (sgn*d*.8, r*.98), (sgn*d*.2, r*.80), (sgn*-d*.1, r*.52)], at, axis, seg, cap=False), ring, 'chrome', group); V.add(lathe([(sgn*-d*.1, r*.56), (sgn*d*.35, r*.42), (sgn*d*.5, r*.2), (sgn*d*.52, .0001)], at, axis, seg, cap=False), '#e9ecef', kind, group); return
     V.add(lathe([(sgn*-.02, r*1.02), (sgn*d*.5, r*1.16), (sgn*d*.75, r*1.12), (sgn*d*.7, r*.98)], at, axis, seg), ring, 'chrome' if ring in ('#dfe3e6',) else 'black', group)
     V.add(lathe([(sgn*d*.55, r), (sgn*d*.95, r*.92), (sgn*d*1.25, r*.62), (sgn*d*1.36, r*.25), (sgn*d*1.38, .0001)], at, axis, seg), {'lampr': '#b3150f', 'lampa': '#e07a12', 'lampw': '#e9ecef'}[kind], kind, group)
 

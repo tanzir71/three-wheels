@@ -1,6 +1,6 @@
 # Tuktuks
 
-Eight styles on three frames, all built by script in Blender (`handover/tools/tuktuks`). Each is one GLB of about 300 KB and 34,000 to 47,000 triangles, 7 or 8 parts, no texture except one shared lettering sheet.
+Eight styles on three frames, all built by script in Blender (`handover/tools/tuktuks`). Each is one GLB of 330 to 400 KB and 48,000 to 58,000 triangles, 7 or 8 parts, no texture except one shared lettering sheet.
 
 | Id | Name on screen | From | Frame | Top km/h | Made different by |
 |---|---|---|---|---|---|
@@ -13,7 +13,29 @@ Eight styles on three frames, all built by script in Blender (`handover/tools/tu
 | `mombasa` | Tuk-tuk | Mombasa, Kenya | RE | 65 | Blue, roof rack with a sack, painted like a matatu |
 | `bajaj_et` | Bajaj | Ethiopia | RE | 62 | Blue below, white hood |
 
-The RE frame follows Bajaj's own sheet: 2658 × 1300 × 1700 mm, 2000 mm between axles, 398 kg, 4.00-8 tyres. Ours with bumper hoops and mirrors is 1.59 × 2.69 × 1.72 m.
+The RE frame follows Bajaj's own sheet: 2658 × 1300 × 1700 mm, 2000 mm between axles, 398 kg, 4.00-8 tyres. Ours with bumper hoops and mirrors is 1.64 × 2.70 × 1.72 m.
+
+## The faces
+
+The player looks at the back all day, but the garage, the workshop, photo mode and every oncoming tuktuk show the front. All eight fronts were rebuilt on 28 December 2026 from street photos, after the owner said the first ones did not look like the real thing. Photos were used for shape only. Nothing in them was copied into a file.
+
+| Id | What makes the face | Shaped after |
+|---|---|---|
+| `cng` | One curved green sheet. Black mask with two lamps behind chrome bars, amber side lights in chrome diamonds, chrome hoop on the mudguard, mirrors hanging from a bar over the roof, a painted flower | CNGs in Dhaka and Kuakata |
+| `easybike` | Tall windscreen that curves back into the roof, thick red frame, chrome basket guard with an arch, chrome mudguard, turned posts, fringe | Easy bikes in Khulna |
+| `kaalipeeli` | Yellow above the waist, black below, a single round lamp on the mudguard | Mumbai |
+| `chhakda` | Motorcycle front: spoke wheel, painted fork covers, deep mudguard, studded maroon shield with ribbons, two spot lamps, yellow plate | A chhakda in the Heritage Transport Museum |
+| `bangkok` | Tall narrow flat cab, one lamp in the middle and two at the sides, all chrome bullets, thin painted lines, flared mudguard, TAXI sign in front | Tuk-tuks in Chiang Mai |
+| `keke`, `bajaj_et` | The same sheet with a black mask across it and two lamps in the mask | Keke in Nigeria, Bajaj in Gondar |
+| `mombasa` | Lamps in two separate black boxes, yellow line below | General knowledge. The only free photo from Mombasa showed an Ape |
+
+In `tuktuks.py`, `Face` is a curved sheet you can put things on: `F.on(x, z, lift)` gives the point, `F.nrm` the way out. `re_front(..., face=)` takes `guard`, `mask`, `twin` or `single`. Three things to know before changing one:
+
+- Give sheets their thickness inwards (`outward`, then `solid(..., -1)`), or it swallows lamps and lettering.
+- `lathe` closes both ends by default. A rim or a lamp bowl needs `cap=False`, or a flat disc covers it.
+- Front lettering lists the +x corner first. Seen from the front, +x is on the left.
+
+Look at every tuktuk from the front, from the front corner and from the side before you export. A picture from behind hides all of this.
 
 ## Parts and pivots
 

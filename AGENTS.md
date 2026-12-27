@@ -34,11 +34,11 @@ A browser driving game. Third person, whole tuktuk in view. Six real places join
 
 | | Limit | Now |
 |---|---|---|
-| First load, one place and one tuktuk | 12 MB | 9.8 MB |
+| First load, one place and one tuktuk | 12 MB | 9.9 MB |
 | Places in memory | 2 | 1 |
 | Each further place | 4.5 MB | 3.2 to 4.1 MB |
 | Draw calls, main picture | 90 | 48 to 68 |
-| Triangles, main picture, high | 750,000 | 240,000 to 720,000 |
+| Triangles, main picture, high | 750,000 | 235,000 to 749,000 with the new fronts |
 | Moving things besides the player | 6 | 0 |
 | Memory for textures | 350 MB | not measured |
 | Frame, on a laptop with built-in graphics, medium | 22 ms | not measured |
