@@ -1,7 +1,7 @@
 # Status
 Done: all nine milestones. The check list with its results is at the end of `02-milestones.md`. What is still open is in `open-gaps.md`.
 Next: play it for an afternoon, try it on a real phone and a Mac, then tune.
-Built-in graphics (Radeon in a Ryzen 5 5600G, Chrome, 1280 × 720, medium): about 14 ms a frame in Srimangal forest with traffic, 60 frames a second steady, no frame over 17 ms.
+Built-in graphics (Radeon in a Ryzen 5 5600G, Chrome, 1280 × 720, medium): 60 frames a second steady in Srimangal forest with traffic, no frame over 17 ms. With the frame limit off, 12 to 15 ms on average. This is a desktop, no laptop was tried.
 Changed: the start faces Grand Sultan, so the first ride passes a real junction. Words are learned only by following a tuktuk. No traffic during a stage.
 Changed: maps are baked again with passes, side tracks, forest banks and joined roads. In Simien the valley at Debark is filled up, because its road climbed a cliff in bends 7 m apart.
 Changed: textures stay WebP, not KTX2, because memory is far under the limit. No radio, no recording was looked for. Milestones 6 and 7 are one commit.

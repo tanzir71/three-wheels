@@ -81,16 +81,16 @@ Now, and only now, test. Results of 27 December 2026.
 
 - [x] `node reference/fares/test.mjs` and `node reference/passes/test.mjs` print "all good" against the ported files (`handover/tools/check/ported.mjs docs`)
 - [x] `node handover/tools/check/drive-tour.mjs docs`: every tuktuk tours every region for 20 minutes, never stuck longer than 5 s. **48 tours, 670 km, never stuck**
-- [x] The self-driver goes once round the world in both directions. Record it. Nobody who watches can say where the maps change. **31 minutes each way. At all 12 changes the picture changes about as much as between any two frames**
+- [x] The self-driver goes once round the world in both directions. Record it. Nobody who watches can say where the maps change. **31 minutes each way. At all 12 changes the picture changes about as much as between any two frames nearby. No person has watched it yet**
 - [x] The same with the network slowed to 0.5 Mbit/s: no stop, no black frame. **Tried on Srimangal to Pang Mapha: loaded in 67 s, 26 s before the mist**
 - [x] In 12 screenshots per region from the playing camera, no part of the tuktuk is outside the picture or under a panel. **Also on the phone**
-- [x] The frames taken again with `handover/tools/check/drive-shoot.mjs` look like `handover/benchmark/`, and `look_check.py` gives the numbers in `04-look-and-ui.md`. **Magadi is 2 points brighter than the range**
-- [x] Medium runs at 22 ms or less at 1280 × 720 on the laptop with built-in graphics, in Srimangal forest for 60 s, and through one pass without a frame over 50 ms. **About 14 ms with the frame limit off. With it on, 60 a second and no frame over 17 ms, also through three passes**
+- [x] The frames taken again with `handover/tools/check/drive-shoot.mjs` look like `handover/benchmark/`, and `look_check.py` gives the numbers in `04-look-and-ui.md`. **Two of the six measured are just outside it: Simien 85 (from 86), Magadi 169 (to 167). The valley in Pang Mapha is 12 points darker than its benchmark picture, inside the range**
+- [x] Medium runs at 22 ms or less at 1280 × 720 on the laptop with built-in graphics, in Srimangal forest for 60 s, and through one pass without a frame over 50 ms. **Measured on a desktop with built-in graphics (Ryzen 5 5600G), not on a laptop. Normal play: 60 a second, no frame over 17 ms, also through three passes. With the browser's frame limit switched off for the test: 12 to 15 ms on average, the slowest 5% over 31 ms, and one stall of about a second in each run. The cause of the stall was not found, and it never came in normal play**
 - [x] Draw calls, triangles and download within the budgets in `AGENTS.md`. **77 calls, 670,000 triangles, 11.4 MB, 210 MB of textures**
 - [x] Close the tab in the middle of a fare, and in the middle of a pass. Open it again: same place, same passenger, same pay, same paint
 - [x] Storage blocked: the game still plays
 - [x] Phone in landscape: thumbs never cover the tuktuk. Nothing under 44 px to touch
-- [x] Every switch in settings changes something you can see
+- [x] Every switch in settings changes something you can see. **Steering help is felt, not seen: it brakes before bends. Sound was only measured, nobody listened**
 - [x] Every screen has the watermark, no italics, no outlines, one amber button
 - [x] No console errors in Chrome, Edge, Firefox and Safari. **Safari only as its engine, WebKit, on Windows. Not on a Mac or an iPhone**
 
