@@ -1,5 +1,5 @@
 # Status
-Done: all nine milestones. The check list with its results is at the end of `02-milestones.md`. What is still open is in `open-gaps.md`.
+Done: all nine milestones. The check list with its results is at the end of `02-milestones.md`. Two boxes are open: a real laptop and real Safari. What else is open is in `open-gaps.md`.
 Next: play it for an afternoon, try it on a real phone and a Mac, then tune.
 Built-in graphics (Radeon in a Ryzen 5 5600G, Chrome, 1280 × 720, medium): 60 frames a second steady in Srimangal forest with traffic, no frame over 17 ms. With the frame limit off, 12 to 15 ms on average. This is a desktop, no laptop was tried.
 Changed: the start faces Grand Sultan, so the first ride passes a real junction. Words are learned only by following a tuktuk. No traffic during a stage.
