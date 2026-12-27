@@ -3,7 +3,7 @@
 Ordered by how much they can hurt.
 
 1. **No person has driven it.** The self-driver has, for about 16 hours of game time. Steering feel, how often a wheel lifts, stage times and pay need a human afternoon.
-2. **Real phones and a real Mac were not tried.** The phone screens were checked in Chrome at 844 × 390 with touch, Safari as its WebKit engine on Windows. No laptop was tried either, only a desktop with built-in graphics. Rumble on a gamepad was not felt by anybody.
+2. **Real phones, a real Mac and a laptop were not tried.** The owner chose to skip these checks on 27 December 2026. The phone screens were checked in Chrome at 844 × 390 with touch, Safari as its WebKit engine on Windows. No laptop was tried either, only a desktop with built-in graphics. Rumble on a gamepad was not felt by anybody.
 3. **Words in other scripts were not read by native readers**: Hindi, Gujarati, Thai, Swahili and Amharic on the tuktuks and place names. The Bangla menu in `docs/src/bn.js` was written by the builder. Please read it once.
 4. **The backs of the tuktuks.** No source described or licensed a photo of the rear of any of the eight. Lamps, bumpers and hood seams are modelled from general knowledge. Five real photos per type from behind would settle it. The CNG matters most, because everybody in Bangladesh knows it.
 5. **Colours by city.** Green CNG, black and yellow in Mumbai, yellow in Lagos and blue in Mombasa are widely known. Ethiopia's blue and white is common, not confirmed. Exact paint codes are estimates everywhere.

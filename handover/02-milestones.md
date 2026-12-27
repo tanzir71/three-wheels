@@ -85,13 +85,14 @@ Now, and only now, test. Results of 27 December 2026.
 - [x] The same with the network slowed to 0.5 Mbit/s: no stop, no black frame. **All six passes, driven eastward. The next place was ready 6 to 60 s before the mist began. This check found rocks standing on the road at the start of five of the six passes. They are gone: every pass was driven again from both ends in both lanes without a knock**
 - [x] In 12 screenshots per region from the playing camera, no part of the tuktuk is outside the picture or under a panel. **Also on the phone**
 - [x] The frames taken again with `handover/tools/check/drive-shoot.mjs` look like `handover/benchmark/`, and `look_check.py` gives the numbers in `04-look-and-ui.md`. **Two of the six measured are just outside it: Simien 85 (from 86), Magadi 169 (to 167). The valley in Pang Mapha is 12 points darker than its benchmark picture, inside the range**
-- [ ] Medium runs at 22 ms or less at 1280 × 720 on the laptop with built-in graphics, in Srimangal forest for 60 s, and through one pass without a frame over 50 ms. **Measured on a desktop with built-in graphics (Ryzen 5 5600G), not on a laptop. Normal play: 60 a second, no frame over 17 ms, also through three passes. With the browser's frame limit switched off for the test: 12 to 15 ms on average, the slowest 5% over 31 ms, and one stall of about a second in each run. The cause of the stall was not found, and it never came in normal play**
+- **Skipped by the owner, not passed:** Medium runs at 22 ms or less at 1280 × 720 on the laptop with built-in graphics, in Srimangal forest for 60 s, and through one pass without a frame over 50 ms. **Measured on a desktop with built-in graphics (Ryzen 5 5600G), not on a laptop. Normal play: 60 a second, no frame over 17 ms, also through three passes. With the browser's frame limit switched off for the test: 12 to 15 ms on average, the slowest 5% over 31 ms, and one stall of about a second in each run. The cause of the stall was not found, and it never came in normal play**
 - [x] Draw calls, triangles and download within the budgets in `AGENTS.md`. **77 calls, 670,000 triangles, 11.4 MB, 210 MB of textures**
 - [x] Close the tab in the middle of a fare, and in the middle of a pass. Open it again: same place, same passenger, same pay, same paint
 - [x] Storage blocked: the game still plays
 - [x] Phone in landscape: thumbs never cover the tuktuk. Nothing under 44 px to touch
 - [x] Every switch in settings changes something you can see. **Steering help is felt, not seen: it brakes before bends. Sound was only measured, nobody listened**
 - [x] Every screen has the watermark, no italics, no outlines, one amber button
-- [ ] No console errors in Chrome, Edge, Firefox and Safari. **Safari only as its engine, WebKit, on Windows. Not on a Mac or an iPhone**
+- [x] No console errors in Chrome, Edge and Firefox
+- **Skipped by the owner, not passed:** no console errors in real Safari. **Tried only as its engine, WebKit, on Windows. Not on a Mac or an iPhone**
 
 The scripts in `handover/tools/check/` need `playwright-core` and Chrome. Install it outside `docs/`. Each prints how it is used at its top.
